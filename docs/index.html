@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>外卖一单钱，谁看得到哪一截</title>
+<meta name="description" content="顾客、商家、骑手各自能看到一单外卖钱里的哪几个数；公开资料和收到的单子，数据与方法都开源。">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #fcfcfb;
+  --surface: #ffffff;
+  --ink: #0b0b0b;
+  --ink2: #52514e;
+  --ink3: #7a7975;
+  --line: #e4e3df;
+  --soft: #f3f2ef;
+  --link: #1d5fb0;
+  --s1: #2a78d6;   /* 蓝：商家被扣 / 小票标的 */
+  --s2: #eb6834;   /* 橙：骑手实际到手 */
+  --yes-bg: #dbe9fb; --yes-ink: #12447f;
+  --part-bg: #fbe9c0; --part-ink: #6b4500;
+  --no-bg: #ecebe8;  --no-ink: #3f3e3b;
+  --tag-bg: #eef0f6; --tag-ink: #4a5068;
+  --ok-bg: #e2f1e6; --ok-ink: #1b5a2d;
+  --miss-bg: #f6e1dc; --miss-ink: #7a2a17;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141413; --surface: #1a1a19; --ink: #f0efec; --ink2: #c3c2b7; --ink3: #94938b;
+    --line: #34332f; --soft: #232321; --link: #7db3f0;
+    --s1: #3987e5; --s2: #d95926;
+    --yes-bg: #1c3a63; --yes-ink: #cfe1fa;
+    --part-bg: #4a3a12; --part-ink: #f5dc9c;
+    --no-bg: #2b2a28; --no-ink: #bdbcb5;
+    --tag-bg: #2a2d3a; --tag-ink: #b9bfd6;
+    --ok-bg: #1d3a26; --ok-ink: #bfe6c9;
+    --miss-bg: #4a2519; --miss-ink: #f2c3b6;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.7 -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+}
+a { color: var(--link); text-underline-offset: 2px; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+header { padding: 44px 0 20px; }
+h1 { font-size: clamp(26px, 5vw, 38px); line-height: 1.25; margin: 0 0 14px; letter-spacing: .01em; }
+.lead { color: var(--ink2); max-width: 40em; margin: 0 0 18px; }
+.join { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.join a {
+  display: inline-block; padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--surface); color: var(--ink); text-decoration: none; font-size: 15px;
+}
+.join a:hover, .join a:focus-visible { border-color: var(--link); color: var(--link); }
+section { padding: 32px 0 8px; border-top: 1px solid var(--line); margin-top: 28px; }
+h2 { font-size: 21px; margin: 0 0 6px; }
+.sub { color: var(--ink2); font-size: 15px; margin: 0 0 16px; max-width: 44em; }
+.small { font-size: 13px; color: var(--ink3); }
+
+/* 徽标：颜色 + 符号 + 文字，三重冗余 */
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; font-size: 14px; font-weight: 600; line-height: 1.5; white-space: nowrap; }
+.badge i { font-style: normal; font-weight: 700; }
+.b-yes  { background: var(--yes-bg);  color: var(--yes-ink); }
+.b-part { background: var(--part-bg); color: var(--part-ink);
+          background-image: repeating-linear-gradient(135deg, transparent 0 5px, rgba(0,0,0,.07) 5px 6px); }
+.b-no   { background: var(--no-bg);   color: var(--no-ink); border: 1px dashed var(--ink3); padding: 1px 8px; }
+.tag { display: inline-block; padding: 1px 8px; border-radius: 5px; font-size: 12.5px; background: var(--tag-bg); color: var(--tag-ink); font-weight: 500; }
+.tag.strong { background: var(--ink); color: var(--bg); }
+.pill-ok { background: var(--ok-bg); color: var(--ok-ink); }
+.pill-miss { background: var(--miss-bg); color: var(--miss-ink); }
+.pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+
+/* 通用表格；窄屏变卡片 */
+.tbl { width: 100%; border-collapse: collapse; font-size: 15px; }
+.tbl th { text-align: left; font-weight: 600; color: var(--ink2); font-size: 13.5px; padding: 8px 10px; border-bottom: 1px solid var(--ink3); vertical-align: bottom; }
+.tbl td { padding: 11px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.tbl td.num, .tbl th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tbl td.dash { color: var(--ink3); }
+.detail { display: block; color: var(--ink2); font-size: 13px; line-height: 1.5; margin-top: 3px; }
+.rowhead { font-weight: 600; }
+.quote { color: var(--ink2); font-size: 13.5px; line-height: 1.55; }
+.scroll { overflow-x: auto; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 12px; font-size: 14px; color: var(--ink2); align-items: center; }
+.legend .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; }
+
+/* 成对条形 */
+.chart { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 18px 8px; margin: 14px 0 8px; }
+.pair { margin: 0 0 20px; }
+.pair h3 { font-size: 15px; margin: 0 0 8px; font-weight: 600; }
+.bar-row { display: grid; grid-template-columns: 7.5em 1fr; align-items: center; gap: 10px; margin: 5px 0; }
+.bar-label { font-size: 13.5px; color: var(--ink2); }
+.bar-track { position: relative; height: 26px; }
+.bar { height: 100%; border-radius: 0 4px 4px 0; min-width: 2px; display: flex; align-items: center; }
+.bar.a { background: var(--s1); } .bar.b { background: var(--s2); }
+.bar-val { position: absolute; top: 0; height: 100%; display: flex; align-items: center; padding-left: 8px; font-weight: 600; font-variant-numeric: tabular-nums; font-size: 14px; }
+.gap-note { font-size: 13.5px; color: var(--ink2); margin: 2px 0 0 calc(7.5em + 10px); }
+.caveat { border-left: 3px solid var(--part-ink); background: var(--soft); padding: 8px 12px; font-size: 14px; color: var(--ink2); border-radius: 0 6px 6px 0; margin: 10px 0 14px; }
+details.alt { margin: 8px 0 18px; font-size: 14px; }
+details.alt summary { cursor: pointer; color: var(--link); }
+
+footer { margin-top: 40px; padding: 26px 0 50px; border-top: 1px solid var(--line); color: var(--ink2); font-size: 15px; }
+footer p { margin: 0 0 8px; max-width: 44em; }
+noscript, .err { display: block; padding: 12px; background: var(--miss-bg); color: var(--miss-ink); border-radius: 8px; }
+
+[hidden] { display: none !important; }
+/* 矩阵：宽屏 4 列，窄屏每行一张卡 */
+.matrix thead th { white-space: nowrap; }
+.matrix td { min-width: 9em; }
+
+@media (max-width: 720px) {
+  .wrap { padding: 0 16px; }
+  header { padding-top: 30px; }
+  .stack, .stack tbody, .stack tr, .stack td { display: block; width: 100%; }
+  .stack thead { display: none; }
+  .stack tr { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 6px 12px 8px; margin-bottom: 12px; }
+  .stack td { border: 0; padding: 6px 0; min-width: 0 !important; text-align: left !important; }
+  .stack td[data-l]::before { content: attr(data-l); display: block; font-size: 12px; color: var(--ink3); font-weight: 600; margin-bottom: 1px; }
+  .stack td.dash { display: none; }
+  .stack td.rowhead { font-size: 16px; padding-top: 8px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+  .bar-row { grid-template-columns: 5.6em 1fr; gap: 8px; }
+  .gap-note { margin-left: 0; }
+  .chart { padding: 14px 12px 4px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>外卖一单钱，谁看得到哪一截</h1>
+  <p class="lead">一单外卖的钱，顾客、商家、骑手各自只能看到其中的几个数，没有任何一方看得到全部。这里把能查到的公开资料和陆续收到的真实单子放在一起，慢慢对。样本很少，多数是口述，请当线索看，不当结论。</p>
+  <ul class="join" id="join"></ul>
+</header>
+
+<noscript><p>这个页面需要 JavaScript 来读取数据；数据本身在 <a href="data.json">data.json</a>。</p></noscript>
+<div id="err" class="err" hidden></div>
+
+<main>
+<section id="s-matrix">
+  <h2>① 谁看得到哪个数</h2>
+  <p class="sub">按顾客、商家、骑手三个角度，列出一单钱里的几个数各自能不能看到。</p>
+  <div class="legend" id="vis-legend"></div>
+  <div class="scroll"><table class="tbl stack matrix" id="matrix"></table></div>
+  <p class="small">标「口述待核」的是骑手的说法，还没有平台或官方文件能证实。</p>
+</section>
+
+<section id="s-orders">
+  <h2>② 已收到的单子</h2>
+  <p class="sub">每一条标了来源类型。<span class="tag">经历</span> 是当事人自己说的；<span class="tag strong">可核</span> 是附了能被别人查证的凭证。目前全部是「经历」。空着的格子表示这一单没给这个数。</p>
+  <div class="scroll"><table class="tbl stack" id="orders"></table></div>
+
+  <h3 style="font-size:17px;margin:26px 0 4px">同一单，两个数差多少</h3>
+  <p class="sub" style="margin-bottom:0">只画两个数都有的单子，单位元。</p>
+  <div class="caveat">样本只有 <b id="n-pairs">2</b> 单，全部是口述，没有一单经过核实。这张图只是把这几个数摆在一起看，不能推出「平台普遍扣多少」。</div>
+  <div class="legend" id="chart-legend"></div>
+  <div class="chart" id="chart"></div>
+  <details class="alt"><summary>看成表格</summary>
+    <div class="scroll"><table class="tbl" id="pair-table"></table></div>
+  </details>
+</section>
+
+<section id="s-sources">
+  <h2>③ 公开资料</h2>
+  <p class="sub">我们去读了原文才记下来的几条。「已读原件」是读到了年报、公告这类原始文件；「已读原页」是读到了转载或报道页本身；「没找到」是搜了但没有，这一条也算结果。</p>
+  <div class="scroll"><table class="tbl stack" id="sources"></table></div>
+</section>
+</main>
+
+<footer>
+  <p>数据和方法都开源，欢迎挑错：每一条数据在 <a id="f-data" href="#">data/</a>，方法写在 <a id="f-method" href="#">METHOD.md</a>。发现哪条不对，到 <a id="f-issues" href="#">Issues</a> 提一条「挑错」，附上证据链接就行。</p>
+  <p class="small">数据更新于 <span id="built"></span>。提交的数字会被公开；请不要提交骑手 uid、姓名、电话、店名、订单号。</p>
+</footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var EMAIL = "lan.yibeizichisu@gmail.com";
+  var SYM = { yes: "✓", part: "◐", no: "✗" };
+
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      if (k === "text") n.textContent = attrs[k];
+      else if (k === "class") n.className = attrs[k];
+      else n.setAttribute(k, attrs[k]);
+    }
+    (kids || []).forEach(function (c) { if (c) n.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return n;
+  }
+  function fill(table, heads, rows) {
+    var thead = el("thead", null, [el("tr", null, heads.map(function (h) {
+      return el("th", { text: h.t, class: h.num ? "num" : "" });
+    }))]);
+    table.appendChild(thead);
+    var tb = el("tbody");
+    rows.forEach(function (r) { tb.appendChild(r); });
+    table.appendChild(tb);
+  }
+  function money(v) { return v === "" || v == null ? null : v; }
+
+  function badge(c) {
+    var b = el("span", { class: "badge b-" + c.level }, [el("i", { text: SYM[c.level], "aria-hidden": "true" }), c.word]);
+    var td = el("td", null, [b]);
+    if (c.detail) td.appendChild(el("span", { class: "detail", text: c.detail }));
+    return td;
+  }
+
+  function render(d) {
+    var repo = d.repo_url;
+    document.getElementById("built").textContent = d.built;
+
+    // 参与方式
+    var join = document.getElementById("join");
+    [["报一单", repo + "/issues/new?template=report-order.yml"],
+     ["挑错", repo + "/issues/new?template=correction.yml"],
+     ["发邮件 " + EMAIL, "mailto:" + EMAIL],
+     ["看仓库", repo]].forEach(function (x) {
+      join.appendChild(el("li", null, [el("a", { href: x[1], text: x[0] })]));
+    });
+    document.getElementById("f-data").href = repo + "/tree/main/data";
+    document.getElementById("f-method").href = repo + "/blob/main/METHOD.md";
+    document.getElementById("f-issues").href = repo + "/issues";
+
+    // ① 矩阵
+    var lg = document.getElementById("vis-legend");
+    [["yes", "是 看得到"], ["part", "部分 / 说法不一"], ["no", "否 看不到"]].forEach(function (x) {
+      lg.appendChild(el("span", { class: "badge b-" + x[0] }, [el("i", { text: SYM[x[0]], "aria-hidden": "true" }), x[1]]));
+    });
+    var rows = d.visibility.map(function (v) {
+      var tr = el("tr");
+      tr.appendChild(el("td", { class: "rowhead", text: v.number }));
+      [["顾客", v.customer], ["商家", v.merchant], ["骑手", v.rider]].forEach(function (p) {
+        var td = badge(p[1]); td.setAttribute("data-l", p[0]); tr.appendChild(td);
+      });
+      if (v.note) tr.firstChild.appendChild(el("span", { class: "detail", text: v.note }));
+      return tr;
+    });
+    fill(document.getElementById("matrix"),
+      [{ t: "数" }, { t: "顾客看得到" }, { t: "商家看得到" }, { t: "骑手看得到" }], rows);
+
+    // ② 订单表
+    var orows = d.orders.map(function (o) {
+      var tr = el("tr");
+      var who = [o.reporter_role, o.platform !== "不详" ? o.platform : "", o.period].filter(Boolean).join(" · ");
+      var first = el("td", { class: "rowhead" }, [
+        el("span", { class: "tag" + (o.grade_tag === "可核" ? " strong" : ""), text: o.grade_tag }), " " + o.id,
+        el("span", { class: "detail", text: who }),
+        o.mode && o.mode !== "不详" ? el("span", { class: "detail", text: o.mode }) : null
+      ]);
+      tr.appendChild(first);
+      [["商品金额", o.order_price], ["顾客付配送费", o.user_paid_delivery], ["商家被扣", o.merchant_charged_total],
+       ["小票标给骑手", o.merchant_shown_rider_fee], ["骑手到手", o.rider_income]].forEach(function (p) {
+        var v = money(p[1]);
+        tr.appendChild(el("td", { class: "num" + (v ? "" : " dash"), "data-l": p[0], text: v || "—" }));
+      });
+      var note = o.note + (o.tip_in_income ? "（含打赏 " + o.tip_in_income + "）" : "");
+      tr.appendChild(el("td", { "data-l": "备注", class: "quote", text: note }));
+      return tr;
+    });
+    fill(document.getElementById("orders"),
+      [{ t: "来源 / 编号" }, { t: "商品", num: 1 }, { t: "顾客付配送费", num: 1 }, { t: "商家被扣", num: 1 },
+       { t: "小票标给骑手", num: 1 }, { t: "骑手到手", num: 1 }, { t: "备注" }], orows);
+
+    // 成对条形
+    var pairs = d.pairs;
+    document.getElementById("n-pairs").textContent = pairs.length;
+    var max = 0; pairs.forEach(function (p) { max = Math.max(max, p.a, p.b); });
+    var cl = document.getElementById("chart-legend");
+    [["var(--s1)", "商家被扣 / 小票标给骑手"], ["var(--s2)", "骑手实际到手"]].forEach(function (x) {
+      var sw = el("span", { class: "sw" }); sw.style.background = x[0];
+      cl.appendChild(el("span", null, [sw, x[1]]));
+    });
+    var chart = document.getElementById("chart");
+    if (!pairs.length) chart.appendChild(el("p", { class: "small", text: "还没有两个数都有的单子。" }));
+    pairs.forEach(function (p) {
+      var box = el("div", { class: "pair", role: "group", "aria-label": p.id + " " + p.kind });
+      box.appendChild(el("h3", { text: p.id + "：" + p.kind }));
+      [["a", p.a_label, p.a], ["b", "骑手实际到手", p.b]].forEach(function (r) {
+        var w = Math.max(r[2] / max * 78, 0.8);
+        var bar = el("div", { class: "bar " + r[0], style: "width:" + w + "%", title: r[1] + " " + r[2] + " 元" });
+        var val = el("span", { class: "bar-val", text: r[2] + " 元" });
+        val.style.left = "calc(" + w + "% )";
+        var track = el("div", { class: "bar-track" }, [bar, val]);
+        box.appendChild(el("div", { class: "bar-row" }, [el("div", { class: "bar-label", text: r[1] }), track]));
+      });
+      var diff = Math.round((p.a - p.b) * 10) / 10, pct = Math.round(diff / p.a * 100);
+      box.appendChild(el("p", { class: "gap-note", text: "差 " + diff + " 元（" + p.a_label + "的 " + pct + "%）" }));
+      chart.appendChild(box);
+    });
+    var pt = document.getElementById("pair-table");
+    fill(pt, [{ t: "编号" }, { t: "比较" }, { t: "前一个数（元）", num: 1 }, { t: "骑手到手（元）", num: 1 }, { t: "差（元）", num: 1 }],
+      pairs.map(function (p) {
+        var tr = el("tr");
+        tr.appendChild(el("td", { text: p.id })); tr.appendChild(el("td", { text: p.kind }));
+        tr.appendChild(el("td", { class: "num", text: String(p.a) })); tr.appendChild(el("td", { class: "num", text: String(p.b) }));
+        tr.appendChild(el("td", { class: "num", text: String(Math.round((p.a - p.b) * 10) / 10) }));
+        return tr;
+      }));
+    pt.classList.add("stack");
+    var cells = pt.querySelectorAll("tbody tr");
+    ["编号", "比较", "前一个数（元）", "骑手到手（元）", "差（元）"].forEach(function (h, i) {
+      Array.prototype.forEach.call(cells, function (tr) { tr.children[i].setAttribute("data-l", h); });
+    });
+
+    // ③ 资料
+    var srows = d.sources.map(function (s) {
+      var tr = el("tr");
+      tr.appendChild(el("td", { class: "rowhead", "data-l": "说法" }, [s.claim]));
+      var q = el("td", { class: "quote", "data-l": "原文" });
+      q.textContent = s.missing ? "—" : "「" + s.quote + "」";
+      tr.appendChild(q);
+      var pub = el("td", { "data-l": "出处" }, [s.missing ? "—" : s.publisher]);
+      if (!s.missing) pub.appendChild(el("span", { class: "detail", text: s.date + " · " + s.type }));
+      tr.appendChild(pub);
+      var st = el("td", { "data-l": "核对" }, [el("span", { class: "pill " + (s.missing ? "pill-miss" : "pill-ok"), text: s.status })]);
+      if (s.status_detail) st.appendChild(el("span", { class: "detail", text: s.status_detail }));
+      tr.appendChild(st);
+      var ln = el("td", { "data-l": "链接", style: "white-space:nowrap" });
+      if (s.url) ln.appendChild(el("a", { href: s.url, target: "_blank", rel: "noopener noreferrer", text: "打开原页" }));
+      else { ln.textContent = "—"; ln.className = "dash"; }
+      tr.appendChild(ln);
+      return tr;
+    });
+    fill(document.getElementById("sources"),
+      [{ t: "说法" }, { t: "原文摘录" }, { t: "出处" }, { t: "核对" }, { t: "链接" }], srows);
+  }
+
+  fetch("data.json").then(function (r) {
+    if (!r.ok) throw new Error(r.status);
+    return r.json();
+  }).then(render).catch(function (e) {
+    var b = document.getElementById("err");
+    b.hidden = false;
+    b.textContent = "数据没读出来（" + e.message + "）。可以直接看 data.json，或仓库里的 data/*.csv。";
+  });
+})();
+</script>
+</body>
+</html>
