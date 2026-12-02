@@ -8,11 +8,16 @@
 <meta property="og:title" content="外卖账本：一单外卖的钱，你只看得见一截">
 <meta property="og:description" content="顾客、商家、骑手各看到其中几个数，只有平台看得全。匿名报一单，帮大家把账拼起来。">
 <meta property="og:type" content="website">
-<meta property="og:image" content="share.jpg">
+<meta property="og:image" content="https://bluetriangleg.github.io/waimai-ledger/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="外卖账本首屏：一单外卖的钱，你只看得见一截">
+<meta property="og:url" content="https://bluetriangleg.github.io/waimai-ledger/">
+<meta name="twitter:image" content="https://bluetriangleg.github.io/waimai-ledger/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f6f1e8">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23221c15'/%3E%3Crect x='4' y='10' width='5' height='4' fill='%23e8cc94'/%3E%3Crect x='9' y='10' width='4' height='4' fill='%23cf9445'/%3E%3Crect x='13' y='10' width='3' height='4' fill='%23a08568'/%3E%3Crect x='16' y='10' width='4' height='4' fill='%23c4442a'/%3E%3C/svg%3E">
-<script>document.documentElement.classList.add("js");</script>
+<script>document.documentElement.classList.add("js");if(!/[?&]v=a(&|$)/.test(location.search))document.documentElement.classList.add("b");</script>
 <style>
 /* ===== 外卖账本 v2：一页数据调查。系统字体，暖纸色；红色只给「平台留下多少」那一格。 ===== */
 :root {
@@ -39,6 +44,8 @@
   --gut: 24px;
   --bar: 0px;
   --r: 10px;
+  --top-bg: rgba(246, 241, 232, .94);
+  --dock-bg: rgba(246, 241, 232, .96);
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
@@ -57,7 +64,7 @@ h1, h2, h3 { font-weight: 600; margin: 0; letter-spacing: -0.01em; }
 h1, h2 { font-family: var(--serif); }
 
 /* ---- 顶栏 ---- */
-.top { position: sticky; top: 0; z-index: 20; background: rgba(246, 241, 232, .94); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-bottom: 1px solid transparent; transition: border-color .2s; }
+.top { position: sticky; top: 0; z-index: 20; background: var(--top-bg); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-bottom: 1px solid transparent; transition: border-color .2s; }
 .top.scrolled { border-bottom-color: var(--line); }
 .top .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; font-size: 16px; text-decoration: none; }
@@ -102,6 +109,7 @@ h1, h2 { font-family: var(--serif); }
 .cell.g-plat { background-color: var(--c-plat); color: #fff; }
 .cell.is-no { background-color: var(--off); color: var(--off-ink); }
 .cell.is-no .st { font-size: 26px; top: 8px; right: 10px; font-family: var(--serif); }
+.cell.g-plat.is-no { background-color: var(--card); color: var(--c-plat); box-shadow: inset 0 0 0 3px var(--c-plat); }
 .cell.is-part { background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.55) 0 6px, transparent 6px 12px); }
 .strip-foot { display: flex; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; font-size: 14px; color: var(--muted); margin: 10px 0 0; }
 .legend-i { display: inline-flex; align-items: center; gap: 6px; margin-right: 14px; white-space: nowrap; }
@@ -285,10 +293,43 @@ footer p { margin: 0 0 6px; }
   .tally-n { font-size: 28px; }
   .src { grid-template-columns: 1fr; }
   .src::before { font-size: 15px; }
-  .dock { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 10px var(--gut) calc(10px + env(safe-area-inset-bottom)); background: rgba(246, 241, 232, .96); border-top: 1px solid var(--line); transition: transform .25s; }
+  .dock { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 10px var(--gut) calc(10px + env(safe-area-inset-bottom)); background: var(--dock-bg); border-top: 1px solid var(--line); transition: transform .25s; }
   .dock .btn { width: 100%; }
   .dock.away { transform: translateY(110%); }
 }
+
+/* ===== B 版配色（默认；加 ?v=a 看旧的米色版）。参照美团众包/蜂鸟众包/支付宝的真界面（research/ref-notes.md）：
+   浅灰底 + 纯白卡片 + 近黑字 + 一个黄；无衬线；「一部分」用浅色加字，不用斜纹。结构一点没动。 ===== */
+html.b {
+  --paper: #f4f4f4;
+  --card: #ffffff;
+  --ink: #111111;
+  --ink2: #444444;
+  --muted: #6b6b6b;
+  --line: #e8e8e8;
+  --line2: #d2d2d2;
+  --sand: #ececec;
+  --c-cus: #ffe58a;
+  --c-mer: #ffc72c;
+  --c-rid: #3a3a3a;
+  --c-plat: #d9381e;
+  --off: #e9e9e9;
+  --off-ink: #666666;
+  --ok: #1f7a3a;
+  --ok-soft: #e4f3e8;
+  --serif: var(--sans);
+  --top-bg: rgba(244, 244, 244, .94);
+  --dock-bg: rgba(244, 244, 244, .96);
+}
+html.b h1, html.b h2 { font-weight: 700; letter-spacing: 0; }
+html.b .ledger, html.b .view, html.b .order, html.b .method > div { border-color: transparent; }
+html.b .btn.ghost { background: var(--card); }
+html.b .cell.is-part { background-image: linear-gradient(rgba(255,255,255,.6), rgba(255,255,255,.6)); }
+html.b .cell.is-part .st { font-size: 0; }
+html.b .cell.is-part .st::after { content: "部分"; font-size: 13px; font-weight: 700; }
+html.b .legend-i b.p { width: auto; padding: 0 6px; background-image: linear-gradient(rgba(255,255,255,.6), rgba(255,255,255,.6)); font-size: 0; }
+html.b .legend-i b.p::after { content: "部分"; font-size: 14px; }
+html.b .vk.part .dot { background: linear-gradient(rgba(255,255,255,.6), rgba(255,255,255,.6)), var(--c-mer); }
 </style>
 </head>
 <body>
