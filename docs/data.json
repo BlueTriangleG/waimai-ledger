@@ -1,6 +1,6 @@
 {
- "built": "2026-12-02",
- "repo_url": "REPO_URL",
+ "built": "2026-12-03",
+ "repo_url": "https://github.com/BlueTriangleG/waimai-ledger",
  "visibility": [
   {
    "number": "顾客实付配送费",
@@ -233,7 +233,7 @@
    "rider_income": "4.3",
    "tip_in_income": "",
    "distance_km": "≤2",
-   "time_slot": "下午14点左右",
+   "time_slot": "不详",
    "source_type": "私信口述",
    "grade": "经历",
    "note": "奶茶（餐饮类）。商家小票印「骑手可获得配送费8元」，骑手端实际4.3元",
