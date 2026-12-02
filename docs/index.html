@@ -180,7 +180,7 @@ h1, h2 { font-family: var(--serif); }
 .vgroup.no p { margin: 0; color: var(--ink2); }
 .unverified { font-size: 13px; color: var(--muted); margin-left: 6px; white-space: nowrap; }
 
-/* 已收到的单子 */
+/* 已收集的单子 */
 .tally { display: flex; align-items: center; gap: 16px 24px; flex-wrap: wrap; margin: 0 0 28px; }
 .tally-n { font-family: var(--serif); font-size: 34px; font-weight: 600; line-height: 1; }
 .tally-n small { font-size: 18px; font-family: var(--sans); font-weight: 500; margin-left: 4px; }
@@ -303,7 +303,7 @@ footer p { margin: 0 0 6px; }
 <main id="top">
 <section class="hero">
   <div class="wrap">
-    <p class="kicker enter">一个公开调查 · <b>已收到 <span class="num" data-n-orders>13</span> 单</b></p>
+    <p class="kicker enter">一个公开调查 · <b>已收集 <span class="num" data-n-orders>13</span> 单</b></p>
     <h1 class="enter d1">一单外卖的钱，<br>你只看得见一截</h1>
     <p class="sub enter d2">这笔钱拆成好几份。顾客、商家、骑手各看得到其中几个数，<strong>只有平台看得全</strong>。点一下你是谁，看看你那一截。</p>
 
@@ -387,7 +387,7 @@ footer p { margin: 0 0 6px; }
   </details>
 
   <details class="block" id="orders-block" open>
-    <summary><h2>已收到的单子</h2><span class="tog"><span class="o">展开</span><span class="c">收起</span></span></summary>
+    <summary><h2>已收集的单子</h2><span class="tog"><span class="o">展开</span><span class="c">收起</span></span></summary>
     <div class="block-body">
       <div class="tally">
         <div class="tally-n num"><span data-n-orders>13</span><small>单</small></div>
@@ -564,7 +564,7 @@ footer p { margin: 0 0 6px; }
     });
   }
 
-  /* ===== 已收到的单子 ===== */
+  /* ===== 已收集的单子 ===== */
   var FIELDS = [["商品金额", "order_price"], ["顾客付配送费", "user_paid_delivery"], ["商家被扣", "merchant_charged_total"], ["小票标给骑手", "merchant_shown_rider_fee"], ["骑手到手", "rider_income"]];
   var SHOW = 6;
   function known(v) { return v && v.indexOf("不详") !== 0; }
