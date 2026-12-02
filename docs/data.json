@@ -1,6 +1,6 @@
 {
  "built": "2026-12-02",
- "repo_url": "https://github.com/BlueTriangleG/waimai-ledger",
+ "repo_url": "REPO_URL",
  "visibility": [
   {
    "number": "顾客实付配送费",
@@ -19,7 +19,7 @@
     "word": "说法不一",
     "detail": "2026年起多数平台看不到（骑手口述：京东先改、美团跟进、饿了么好像还能看）"
    },
-   "note": "骑手口述待核"
+   "note": "骑手口述待核；能核到的只有 s14：京东 2025-11 起一些订单连骑手自己的单价都要送达后才显示"
   },
   {
    "number": "商品金额",
@@ -639,6 +639,19 @@
    "checked": "已读原页（具体扣几分、扣满怎样，没找到平台原文）",
    "status": "已读原页（具体扣几分、扣满怎样，没找到平台原文）",
    "status_detail": "",
+   "missing": false
+  },
+  {
+   "id": "s14",
+   "claim": "京东外卖部分订单不再向骑手显示配送单价，送达后才显示",
+   "quote": "在单价引发骑手争议后，现在有一些订单已经不再向骑手显示价格，骑手在接单后以及配送途中都看不到，只有在送达之后才显示。……截至目前，京东方面暂未针对上述进行回应。",
+   "publisher": "雷峰网（徐咪）",
+   "date": "2025-11-11",
+   "url": "https://m.leiphone.com/category/industrynews/tbO2CUeJTzIBiIC1.html",
+   "type": "媒体",
+   "checked": "子代理读原页；只说「一些订单」的骑手单价，没说顾客实付和商品价",
+   "status": "子代理读原页",
+   "status_detail": "只说「一些订单」的骑手单价，没说顾客实付和商品价",
    "missing": false
   }
  ]
