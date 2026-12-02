@@ -563,6 +563,45 @@
    "status": "没找到",
    "status_detail": "没找到任何平台或监管说法",
    "missing": true
+  },
+  {
+   "id": "s10",
+   "claim": "减10元红包商家出8、平台出2",
+   "quote": "一位商家发给凤凰网的后台订单截图显示，一个能减免10元的红包，商家要出8元，平台只出2元。",
+   "publisher": "凤凰网「在人间」张木亭《越忙越穷，外卖链条上的12个打工人》",
+   "date": "2026-10-19",
+   "url": "https://original.ifeng.com/c/8xM0vMyrBcU",
+   "type": "媒体",
+   "checked": "已读原页",
+   "status": "已读原页",
+   "status_detail": "",
+   "missing": false
+  },
+  {
+   "id": "s11",
+   "claim": "配送费4元里商家分摊从1.5涨到3.5",
+   "quote": "配送费4元，一开始商家出1.5元，平台出2.5元；现在商家出3.5元，平台出5毛。（泉州快餐店老板，化名熊婉）",
+   "publisher": "凤凰网「在人间」张木亭《越忙越穷，外卖链条上的12个打工人》",
+   "date": "2026-10-19",
+   "url": "https://original.ifeng.com/c/8xM0vMyrBcU",
+   "type": "媒体",
+   "checked": "已读原页",
+   "status": "已读原页",
+   "status_detail": "",
+   "missing": false
+  },
+  {
+   "id": "s12",
+   "claim": "商家每单还有三笔保费合计0.45元、每天广告费60元",
+   "quote": "平台三笔「保费」……加起来一共0.45元一单。另外，熊婉还要付给平台每天60元的广告费……这四笔「小钱」，一个月却要让熊婉多掏大约5850元。",
+   "publisher": "凤凰网「在人间」张木亭《越忙越穷，外卖链条上的12个打工人》",
+   "date": "2026-10-19",
+   "url": "https://original.ifeng.com/c/8xM0vMyrBcU",
+   "type": "媒体",
+   "checked": "已读原页",
+   "status": "已读原页",
+   "status_detail": "",
+   "missing": false
   }
  ]
 }
