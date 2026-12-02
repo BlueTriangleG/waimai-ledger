@@ -418,6 +418,31 @@
    "n_merchant_charged": 10.02,
    "n_shown_rider": null,
    "n_rider_income": null
+  },
+  {
+   "id": "o013",
+   "reporter_role": "商家（媒体采访）",
+   "platform": "不详（原文写「某平台」）",
+   "mode": "不详",
+   "city_tier": "泉州（原文人物化名）",
+   "period": "2026",
+   "order_price": "约260",
+   "user_paid_delivery": "",
+   "merchant_charged_total": "",
+   "merchant_shown_rider_fee": "",
+   "rider_income": "",
+   "tip_in_income": "",
+   "distance_km": "",
+   "time_slot": "",
+   "source_type": "媒体转述",
+   "grade": "经历",
+   "note": "一笔大单：顾客实付260元左右，商家到手200元，同样的菜堂食只要160元左右，「顾客多掏了将近100元，大头流向了平台」（原文作者的说法）。出处：凤凰网「在人间」张木亭 2026-10-19 https://original.ifeng.com/c/8xM0vMyrBcU（原页读过）",
+   "grade_tag": "经历",
+   "n_price": 260.0,
+   "n_user_delivery": null,
+   "n_merchant_charged": null,
+   "n_shown_rider": null,
+   "n_rider_income": null
   }
  ],
  "pairs": [
