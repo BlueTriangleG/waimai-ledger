@@ -1,0 +1,385 @@
+{
+ "built": "2026-12-02",
+ "repo_url": "REPO_URL",
+ "visibility": [
+  {
+   "number": "顾客实付配送费",
+   "customer": {
+    "level": "yes",
+    "word": "是",
+    "detail": ""
+   },
+   "merchant": {
+    "level": "part",
+    "word": "部分",
+    "detail": "订单明细"
+   },
+   "rider": {
+    "level": "part",
+    "word": "说法不一",
+    "detail": "2026年起多数平台看不到（骑手口述：京东先改、美团跟进、饿了么好像还能看）"
+   },
+   "note": "骑手口述待核"
+  },
+  {
+   "number": "商品金额",
+   "customer": {
+    "level": "yes",
+    "word": "是",
+    "detail": ""
+   },
+   "merchant": {
+    "level": "yes",
+    "word": "是",
+    "detail": ""
+   },
+   "rider": {
+    "level": "part",
+    "word": "说法不一",
+    "detail": "2026年起多数平台看不到（骑手口述：京东先改、美团跟进、饿了么好像还能看）",
+    "same_as_above": true
+   },
+   "note": "骑手口述待核"
+  },
+  {
+   "number": "商家被扣佣金/技术服务费",
+   "customer": {
+    "level": "no",
+    "word": "否",
+    "detail": ""
+   },
+   "merchant": {
+    "level": "yes",
+    "word": "是",
+    "detail": ""
+   },
+   "rider": {
+    "level": "no",
+    "word": "否",
+    "detail": ""
+   },
+   "note": "国标要求平台给商户结算明细（新华社2025-12-04报道）"
+  },
+  {
+   "number": "商家被扣配送服务费",
+   "customer": {
+    "level": "no",
+    "word": "否",
+    "detail": ""
+   },
+   "merchant": {
+    "level": "yes",
+    "word": "是",
+    "detail": ""
+   },
+   "rider": {
+    "level": "no",
+    "word": "否",
+    "detail": ""
+   },
+   "note": "同上"
+  },
+  {
+   "number": "骑手本单收入",
+   "customer": {
+    "level": "no",
+    "word": "否",
+    "detail": ""
+   },
+   "merchant": {
+    "level": "no",
+    "word": "否",
+    "detail": "小票上有时印一个「骑手可获得」的数，骑手口述与实际不符"
+   },
+   "rider": {
+    "level": "yes",
+    "word": "是",
+    "detail": "一个总数，不拆"
+   },
+   "note": "骑手口述待核"
+  },
+  {
+   "number": "平台留下多少",
+   "customer": {
+    "level": "no",
+    "word": "否",
+    "detail": ""
+   },
+   "merchant": {
+    "level": "no",
+    "word": "否",
+    "detail": ""
+   },
+   "rider": {
+    "level": "no",
+    "word": "否",
+    "detail": ""
+   },
+   "note": "没有任何一方能看到；平台年报只给全年合计"
+  }
+ ],
+ "orders": [
+  {
+   "id": "o001",
+   "reporter_role": "网帖作者",
+   "platform": "美团",
+   "mode": "一对一急送",
+   "city_tier": "不详",
+   "period": "2026-11",
+   "order_price": "",
+   "user_paid_delivery": "",
+   "merchant_charged_total": "43",
+   "merchant_shown_rider_fee": "",
+   "rider_income": "11.6",
+   "tip_in_income": "",
+   "distance_km": "<1",
+   "time_slot": "不详",
+   "source_type": "网帖",
+   "grade": "经历（帖子原文已读）",
+   "note": "17碗米线拆34份；平台从商家扣43元配送费，骑手说拿11.6元。出处：观察者网风闻用户帖 1778900",
+   "grade_tag": "经历",
+   "n_price": null,
+   "n_user_delivery": null,
+   "n_merchant_charged": 43.0,
+   "n_shown_rider": null,
+   "n_rider_income": 11.6
+  },
+  {
+   "id": "o002",
+   "reporter_role": "商家",
+   "platform": "不详",
+   "mode": "不详",
+   "city_tier": "不详",
+   "period": "2026-12",
+   "order_price": "24",
+   "user_paid_delivery": "",
+   "merchant_charged_total": "12",
+   "merchant_shown_rider_fee": "",
+   "rider_income": "",
+   "tip_in_income": "",
+   "distance_km": "",
+   "time_slot": "",
+   "source_type": "评论口述",
+   "grade": "经历",
+   "note": "「24到手12」，佣金和配送服务费没拆开",
+   "grade_tag": "经历",
+   "n_price": 24.0,
+   "n_user_delivery": null,
+   "n_merchant_charged": 12.0,
+   "n_shown_rider": null,
+   "n_rider_income": null
+  },
+  {
+   "id": "o003",
+   "reporter_role": "骑手",
+   "platform": "美团（拼好饭）",
+   "mode": "拼好饭",
+   "city_tier": "不详",
+   "period": "2026-12",
+   "order_price": "约15",
+   "user_paid_delivery": "8",
+   "merchant_charged_total": "",
+   "merchant_shown_rider_fee": "",
+   "rider_income": "3",
+   "tip_in_income": "",
+   "distance_km": "",
+   "time_slot": "",
+   "source_type": "评论口述",
+   "grade": "经历",
+   "note": "顾客付8元，骑手配送费3元，店里卖约15",
+   "grade_tag": "经历",
+   "n_price": 15.0,
+   "n_user_delivery": 8.0,
+   "n_merchant_charged": null,
+   "n_shown_rider": null,
+   "n_rider_income": 3.0
+  },
+  {
+   "id": "o004",
+   "reporter_role": "骑手（众包）",
+   "platform": "不详",
+   "mode": "众包",
+   "city_tier": "不详",
+   "period": "2026-12",
+   "order_price": "",
+   "user_paid_delivery": "",
+   "merchant_charged_total": "",
+   "merchant_shown_rider_fee": "",
+   "rider_income": "5.3",
+   "tip_in_income": "1",
+   "distance_km": "",
+   "time_slot": "",
+   "source_type": "私信口述",
+   "grade": "经历",
+   "note": "骑手端只显示一个总数5.3，含1元顾客打赏，不拆基础价/距离/补贴",
+   "grade_tag": "经历",
+   "n_price": null,
+   "n_user_delivery": null,
+   "n_merchant_charged": null,
+   "n_shown_rider": null,
+   "n_rider_income": 5.3
+  },
+  {
+   "id": "o005",
+   "reporter_role": "骑手（众包）",
+   "platform": "饿了么",
+   "mode": "众包",
+   "city_tier": "不详",
+   "period": "2026",
+   "order_price": "",
+   "user_paid_delivery": "",
+   "merchant_charged_total": "",
+   "merchant_shown_rider_fee": "8",
+   "rider_income": "4.3",
+   "tip_in_income": "",
+   "distance_km": "",
+   "time_slot": "",
+   "source_type": "私信口述",
+   "grade": "经历",
+   "note": "商家小票印「骑手可获得配送费8元」，骑手端实际4.3元",
+   "grade_tag": "经历",
+   "n_price": null,
+   "n_user_delivery": null,
+   "n_merchant_charged": null,
+   "n_shown_rider": 8.0,
+   "n_rider_income": 4.3
+  }
+ ],
+ "pairs": [
+  {
+   "id": "o001",
+   "kind": "商家被扣 vs 骑手到手",
+   "a_label": "商家被扣",
+   "a": 43.0,
+   "b": 11.6,
+   "note": "17碗米线拆34份；平台从商家扣43元配送费，骑手说拿11.6元。出处：观察者网风闻用户帖 1778900"
+  },
+  {
+   "id": "o005",
+   "kind": "小票标给骑手 vs 骑手到手",
+   "a_label": "小票标给骑手",
+   "a": 8.0,
+   "b": 4.3,
+   "note": "商家小票印「骑手可获得配送费8元」，骑手端实际4.3元"
+  }
+ ],
+ "sources": [
+  {
+   "id": "s01",
+   "claim": "平台收费分三类、要给商户结算明细",
+   "quote": "标准明确了平台收费项目为技术服务费、配送服务费和推广服务费三类。平台应该向商户提供真实、完整的结算明细，列明各项费用组成、费率比例及实际到账金额。",
+   "publisher": "新华社（报道国标《外卖平台服务管理基本要求》）",
+   "date": "2025-12-04",
+   "url": "https://www.news.cn/fortune/20251204/731fa4cd86ff453cb89ae3452850582d/c.html",
+   "type": "官方媒体转述",
+   "checked": "已读原页；标准全文未读",
+   "status": "已读原页",
+   "status_detail": "标准全文未读",
+   "missing": false
+  },
+  {
+   "id": "s02",
+   "claim": "配送费是平台作为主要责任人的收入",
+   "quote": "本集團作為主要責任人向特定商家及交易用戶（統稱「配送服務客戶」）提供配送服務",
+   "publisher": "美团2025年年报 附注2.1.15",
+   "date": "2026-04-24",
+   "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0424/2026042400180_c.pdf",
+   "type": "公司年报",
+   "checked": "已读原件",
+   "status": "已读原件",
+   "status_detail": "",
+   "missing": false
+  },
+  {
+   "id": "s03",
+   "claim": "2024上半年配送收入少于配送成本",
+   "quote": "配送服務收入 44,086,329 千元；配送相關成本 48,034,761 千元",
+   "publisher": "美团2024中期报告",
+   "date": "2024-08-28",
+   "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2024/0828/2024082800346_c.pdf",
+   "type": "公司报告",
+   "checked": "已读原件；不含佣金，2026年报表已不单列配送成本",
+   "status": "已读原件",
+   "status_detail": "不含佣金，2026年报表已不单列配送成本",
+   "missing": false
+  },
+  {
+   "id": "s04",
+   "claim": "高频骑手月收入",
+   "quote": "2024年6月，在高频骑手中，众包与乐跑骑手在北上广深的收入分别为7354元、11014元，而在三线及以下城市的平均收入分别为5556元、7197元",
+   "publisher": "美团研究院（腾讯新闻转载）",
+   "date": "2024-09-19",
+   "url": "https://news.qq.com/rain/a/20240919A09CS700",
+   "type": "平台自家研究",
+   "checked": "已读转载原页；高频骑手只占2023年745万骑手的11%",
+   "status": "已读转载原页",
+   "status_detail": "高频骑手只占2023年745万骑手的11%",
+   "missing": false
+  },
+  {
+   "id": "s05",
+   "claim": "美团辟谣大单到手3元",
+   "quote": "该骑手今年以来所有大额订单的配送费收入，金额均在14.5元至57.2元之间",
+   "publisher": "美团（新浪科技转载）",
+   "date": "2026-03-27",
+   "url": "https://finance.sina.com.cn/tech/discovery/2026-03-27/doc-inhsmnzs5300590.shtml",
+   "type": "平台回应",
+   "checked": "已读转载原页；没回答骑手能否看到顾客实付",
+   "status": "已读转载原页",
+   "status_detail": "没回答骑手能否看到顾客实付",
+   "missing": false
+  },
+  {
+   "id": "s06",
+   "claim": "商家佣金比例（三方说法并列）",
+   "quote": "新开餐饮商户佣金最高达26% / 八成以上商户佣金在10%至20%之间 / 2019年无一家佣金抽成低于20%",
+   "publisher": "广东餐协 / 美团回应 / 海丰县小餐饮行业协会（澎湃转《深网》）",
+   "date": "2020",
+   "url": "https://www.thepaper.cn/newsDetail_forward_7103236",
+   "type": "媒体",
+   "checked": "已读原页；2020年旧口径，非抽样",
+   "status": "已读原页",
+   "status_detail": "2020年旧口径，非抽样",
+   "missing": false
+  },
+  {
+   "id": "s07",
+   "claim": "17碗米线那单",
+   "quote": "平台从商家这边扣了43元配送费……骑手说拿11.6元",
+   "publisher": "观察者网风闻用户帖",
+   "date": "2026-11-26",
+   "url": "https://user.guancha.cn/main/content?id=1778900",
+   "type": "个人网帖",
+   "checked": "已读原页；个人说法",
+   "status": "已读原页",
+   "status_detail": "个人说法",
+   "missing": false
+  },
+  {
+   "id": "s08",
+   "claim": "骑手单价公式、商家费率公开页",
+   "quote": "—",
+   "publisher": "—",
+   "date": "—",
+   "url": "",
+   "type": "没找到",
+   "checked": "搜了美团/饿了么/京东规则页，没找到公开公式；美团规则中心为JS页未能读出",
+   "status": "没找到",
+   "status_detail": "搜了美团/饿了么/京东规则页，没找到公开公式；美团规则中心为JS页未能读出",
+   "missing": true
+  },
+  {
+   "id": "s09",
+   "claim": "官方关于骑手端能否看到顾客实付的说明",
+   "quote": "—",
+   "publisher": "—",
+   "date": "—",
+   "url": "",
+   "type": "没找到",
+   "checked": "没找到任何平台或监管说法",
+   "status": "没找到",
+   "status_detail": "没找到任何平台或监管说法",
+   "missing": true
+  }
+ ]
+}

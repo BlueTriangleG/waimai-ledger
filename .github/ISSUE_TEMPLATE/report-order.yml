@@ -1,0 +1,111 @@
+name: 报一单
+description: 报一单你自己经历的外卖订单，只填数字，不留任何能认出人的信息
+title: "[报一单] "
+labels: ["order"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## 先看这个
+        - **不要**贴截图里的骑手 uid、姓名、电话、店名、订单号（截图请先打码，或者干脆不贴，只填下面的数字）。
+        - **提交即同意公开这些数字**：它们会进入公开的数据表和图表。Issue 本身也是公开的。
+        - 只填你**亲身经历**或手里有**凭证**的单；没有的项留空，不要估、不要猜。「约」可以写在数字前面。
+        - 金额单位都是元。
+  - type: dropdown
+    id: role
+    attributes:
+      label: 你的身份
+      options:
+        - 顾客
+        - 商家
+        - 骑手-众包
+        - 骑手-专送
+        - 其他
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: 平台
+      description: 例如 美团 / 饿了么 / 京东 / 拼好饭，不确定就写「不详」
+    validations:
+      required: true
+  - type: dropdown
+    id: city_tier
+    attributes:
+      label: 城市级别
+      options:
+        - 一线
+        - 新一线
+        - 二线
+        - 三线及以下
+        - 不说
+    validations:
+      required: true
+  - type: input
+    id: period
+    attributes:
+      label: 年月
+      description: 这一单发生的年月，格式 2026-12
+      placeholder: "2026-12"
+    validations:
+      required: true
+  - type: input
+    id: order_price
+    attributes:
+      label: 商品金额
+      description: 不含配送费，元
+      placeholder: "24"
+  - type: input
+    id: user_paid_delivery
+    attributes:
+      label: 顾客实付配送费
+      description: 顾客那一侧付了多少配送费，元（顾客或商家填；骑手看不到就留空）
+  - type: input
+    id: merchant_charged_total
+    attributes:
+      label: 商家被扣总额
+      description: 这一单平台从商家那里一共扣了多少，元
+  - type: input
+    id: merchant_charged_split
+    attributes:
+      label: 商家被扣：能拆的话拆开
+      description: 例如「佣金 4.8，配送服务费 7.2」；拆不开就留空
+  - type: input
+    id: merchant_shown_rider_fee
+    attributes:
+      label: 小票上印的「骑手可得」
+      description: 商家小票或商家端写的「骑手可获得配送费 X 元」，元
+  - type: input
+    id: rider_income
+    attributes:
+      label: 骑手实际到手
+      description: 骑手端显示或到账的这一单收入，元
+  - type: input
+    id: tip_in_income
+    attributes:
+      label: 其中打赏 / 补贴
+      description: 上面「到手」里含的顾客打赏、平台补贴，元；不拆就留空
+  - type: input
+    id: distance_km
+    attributes:
+      label: 距离
+      description: 公里，大概就行
+      placeholder: "2.3"
+  - type: input
+    id: time_slot
+    attributes:
+      label: 时段
+      description: 例如 午高峰 / 晚高峰 / 夜间 / 下午
+  - type: textarea
+    id: note
+    attributes:
+      label: 备注
+      description: 你是怎么知道这些数的（自己的订单、骑手端、商家账单……）、哪个数是估的。不要写能认出人或店的信息。
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: 确认
+      options:
+        - label: 我没有在这个 Issue 里放骑手 uid、姓名、电话、店名、订单号，并且同意公开我填的数字
+          required: true

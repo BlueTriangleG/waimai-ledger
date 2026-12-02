@@ -1,0 +1,36 @@
+name: 挑错
+description: 页面或数据里哪条不对，告诉我们
+title: "[挑错] "
+labels: ["correction"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        谢谢挑错。请说清楚是哪一条、哪里不对、你的依据。
+        同样**不要**贴骑手 uid、姓名、电话、店名、订单号。
+  - type: input
+    id: which
+    attributes:
+      label: 哪一条
+      description: 填表里的编号（如 o003、s05），或者页面上哪一块（矩阵、图、某句话）
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: 哪里不对
+      description: 现在写的是什么，你认为应该是什么
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 证据链接
+      description: 原文链接、截图说明（已打码的）、官方文件页码等。没有证据也可以提，但请说明是你的经历还是推测。
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: 确认
+      options:
+        - label: 我没有在这个 Issue 里放能认出具体个人或店铺的信息
+          required: true
