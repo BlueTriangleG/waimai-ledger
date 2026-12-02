@@ -368,6 +368,31 @@
    "n_merchant_charged": 3.76,
    "n_shown_rider": null,
    "n_rider_income": null
+  },
+  {
+   "id": "o011",
+   "reporter_role": "商家+骑手对账（视频转述）",
+   "platform": "美团",
+   "mode": "不详",
+   "city_tier": "不详",
+   "period": "2026-10",
+   "order_price": "280",
+   "user_paid_delivery": "",
+   "merchant_charged_total": "36",
+   "merchant_shown_rider_fee": "",
+   "rider_income": "3",
+   "tip_in_income": "",
+   "distance_km": "",
+   "time_slot": "",
+   "source_type": "视频转述",
+   "grade": "经历",
+   "note": "买家付280，商家后台显示配送费36、实收207，骑手说实收3块。出处：B站「棉花糖向前冲」2026-11-01 BV1b9xx6pEgC 搬运抖音@江西老李 的视频截图，抖音原视频没看到",
+   "grade_tag": "经历",
+   "n_price": 280.0,
+   "n_user_delivery": null,
+   "n_merchant_charged": 36.0,
+   "n_shown_rider": null,
+   "n_rider_income": 3.0
   }
  ],
  "pairs": [
@@ -386,6 +411,14 @@
    "a": 8.0,
    "b": 4.3,
    "note": "奶茶（餐饮类）。商家小票印「骑手可获得配送费8元」，骑手端实际4.3元"
+  },
+  {
+   "id": "o011",
+   "kind": "商家被扣 vs 骑手到手",
+   "a_label": "商家被扣",
+   "a": 36.0,
+   "b": 3.0,
+   "note": "买家付280，商家后台显示配送费36、实收207，骑手说实收3块。出处：B站「棉花糖向前冲」2026-11-01 BV1b9xx6pEgC 搬运抖音@江西老李 的视频截图，抖音原视频没看到"
   }
  ],
  "sources": [
