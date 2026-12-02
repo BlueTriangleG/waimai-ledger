@@ -393,6 +393,31 @@
    "n_merchant_charged": 36.0,
    "n_shown_rider": null,
    "n_rider_income": 3.0
+  },
+  {
+   "id": "o012",
+   "reporter_role": "商家（媒体采访）",
+   "platform": "不详（原文写「某平台」）",
+   "mode": "不详",
+   "city_tier": "新一线及以下（乌鲁木齐，原文化名）",
+   "period": "2026-09",
+   "order_price": "33",
+   "user_paid_delivery": "",
+   "merchant_charged_total": "10.02",
+   "merchant_shown_rider_fee": "",
+   "rider_income": "",
+   "tip_in_income": "",
+   "distance_km": "",
+   "time_slot": "",
+   "source_type": "媒体转述",
+   "grade": "经历",
+   "note": "9月21日一单：顾客实付24，商家到手13.98。扣掉商家补贴顾客9、佣金1.51、商家替顾客出的配送费3、配送服务费5.51（33−9−1.51−3−5.51=13.98，商品原价33是我按这几项倒推的）。商家说平台一共拿走10.02，占实付41.8%；平台的说法是真正跟平台有关的只有佣金1.51，抽佣6.3%。同一笔钱两个说法。出处：凤凰网「在人间」张木亭《越忙越穷，外卖链条上的12个打工人》2026-10-19 https://original.ifeng.com/c/8xM0vMyrBcU（我亲自在原页对上13.98、10.02、41.8%、6.3%）",
+   "grade_tag": "经历",
+   "n_price": 33.0,
+   "n_user_delivery": null,
+   "n_merchant_charged": 10.02,
+   "n_shown_rider": null,
+   "n_rider_income": null
   }
  ],
  "pairs": [
