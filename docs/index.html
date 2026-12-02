@@ -2,471 +2,705 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>报一单外卖的钱</title>
-<meta name="description" content="顾客、商家、骑手各自能看到一单外卖钱里的哪几个数；公开资料和收到的单子，数据与方法都开源。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>外卖账本：一单外卖的钱，谁看得见哪一截</title>
+<meta name="description" content="顾客、商家、骑手各只看得见一单外卖钱里的几个数。匿名报一单你看得见的那截，数据和方法都公开。">
+<meta property="og:title" content="外卖账本：一单外卖的钱，你只看得见一截">
+<meta property="og:description" content="顾客、商家、骑手各看到其中几个数，只有平台看得全。匿名报一单，帮大家把账拼起来。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f6f1e8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23221c15'/%3E%3Crect x='4' y='10' width='5' height='4' fill='%23e8cc94'/%3E%3Crect x='9' y='10' width='4' height='4' fill='%23cf9445'/%3E%3Crect x='13' y='10' width='3' height='4' fill='%23a08568'/%3E%3Crect x='16' y='10' width='4' height='4' fill='%23c4442a'/%3E%3C/svg%3E">
+<script>document.documentElement.classList.add("js");</script>
 <style>
+/* ===== 外卖账本 v2：一页数据调查。系统字体，暖纸色；红色只给「平台留下多少」那一格。 ===== */
 :root {
-  color-scheme: light dark;
-  --bg: #fcfcfb;
-  --surface: #ffffff;
-  --ink: #0b0b0b;
-  --ink2: #52514e;
-  --ink3: #7a7975;
-  --line: #e4e3df;
-  --soft: #f3f2ef;
-  --link: #1d5fb0;
-  --s1: #2a78d6;   /* 蓝：商家被扣 / 小票标的 */
-  --s2: #eb6834;   /* 橙：骑手实际到手 */
-  --yes-bg: #dbe9fb; --yes-ink: #12447f;
-  --part-bg: #fbe9c0; --part-ink: #6b4500;
-  --no-bg: #ecebe8;  --no-ink: #3f3e3b;
-  --tag-bg: #eef0f6; --tag-ink: #4a5068;
-  --ok-bg: #e2f1e6; --ok-ink: #1b5a2d;
-  --miss-bg: #f6e1dc; --miss-ink: #7a2a17;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #141413; --surface: #1a1a19; --ink: #f0efec; --ink2: #c3c2b7; --ink3: #94938b;
-    --line: #34332f; --soft: #232321; --link: #7db3f0;
-    --s1: #3987e5; --s2: #d95926;
-    --yes-bg: #1c3a63; --yes-ink: #cfe1fa;
-    --part-bg: #4a3a12; --part-ink: #f5dc9c;
-    --no-bg: #2b2a28; --no-ink: #bdbcb5;
-    --tag-bg: #2a2d3a; --tag-ink: #b9bfd6;
-    --ok-bg: #1d3a26; --ok-ink: #bfe6c9;
-    --miss-bg: #4a2519; --miss-ink: #f2c3b6;
-  }
+  color-scheme: light;
+  --paper: #f6f1e8;
+  --card: #fffdf8;
+  --ink: #221c15;
+  --ink2: #4a4136;
+  --muted: #6b6052;
+  --line: #e0d6c4;
+  --line2: #cfc3ad;
+  --sand: #f0e5cf;
+  --c-cus: #e8cc94;        /* 顾客付的 */
+  --c-mer: #cf9445;        /* 商家被扣的 */
+  --c-rid: #8a6f52;        /* 骑手 */
+  --c-plat: #c4442a;       /* 平台：全页唯一的红 */
+  --off: #e7e1d6;
+  --off-ink: #6f6556;
+  --ok: #2f6a3c;
+  --ok-soft: #e1eedf;
+  --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
+  --serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", var(--sans);
+  --wrap: 1080px;
+  --gut: 24px;
+  --bar: 0px;
+  --r: 10px;
 }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body {
-  margin: 0; background: var(--bg); color: var(--ink);
-  font: 16px/1.7 -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
-}
-a { color: var(--link); text-underline-offset: 2px; }
-.wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
-header { padding: 44px 0 20px; }
-h1 { font-size: clamp(26px, 5vw, 38px); line-height: 1.25; margin: 0 0 14px; letter-spacing: .01em; }
-.lead { color: var(--ink2); max-width: 40em; margin: 0 0 18px; }
-section { padding: 32px 0 8px; border-top: 1px solid var(--line); margin-top: 28px; }
-h2 { font-size: 21px; margin: 0 0 6px; }
-.sub { color: var(--ink2); font-size: 15px; margin: 0 0 16px; max-width: 44em; }
-.small { font-size: 13px; color: var(--ink3); }
-
-/* 徽标：颜色 + 符号 + 文字，三重冗余 */
-.badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; font-size: 14px; font-weight: 600; line-height: 1.5; white-space: nowrap; }
-.badge i { font-style: normal; font-weight: 700; }
-.b-yes  { background: var(--yes-bg);  color: var(--yes-ink); }
-.b-part { background: var(--part-bg); color: var(--part-ink);
-          background-image: repeating-linear-gradient(135deg, transparent 0 5px, rgba(0,0,0,.07) 5px 6px); }
-.b-no   { background: var(--no-bg);   color: var(--no-ink); border: 1px dashed var(--ink3); padding: 1px 8px; }
-.tag { display: inline-block; padding: 1px 8px; border-radius: 5px; font-size: 12.5px; background: var(--tag-bg); color: var(--tag-ink); font-weight: 500; }
-.tag.strong { background: var(--ink); color: var(--bg); }
-.pill-ok { background: var(--ok-bg); color: var(--ok-ink); }
-.pill-miss { background: var(--miss-bg); color: var(--miss-ink); }
-.pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; }
-
-/* 通用表格；窄屏变卡片 */
-.tbl { width: 100%; border-collapse: collapse; font-size: 15px; }
-.tbl th { text-align: left; font-weight: 600; color: var(--ink2); font-size: 13.5px; padding: 8px 10px; border-bottom: 1px solid var(--ink3); vertical-align: bottom; }
-.tbl td { padding: 11px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
-.tbl td.num, .tbl th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.tbl td.dash { color: var(--ink3); }
-.detail { display: block; color: var(--ink2); font-size: 13px; line-height: 1.5; margin-top: 3px; }
-.rowhead { font-weight: 600; }
-.quote { color: var(--ink2); font-size: 13.5px; line-height: 1.55; }
-.scroll { overflow-x: auto; }
-
-.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 12px; font-size: 14px; color: var(--ink2); align-items: center; }
-.legend .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; }
-
-/* 成对条形 */
-.chart { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 18px 8px; margin: 14px 0 8px; }
-.pair { margin: 0 0 20px; }
-.pair h3 { font-size: 15px; margin: 0 0 8px; font-weight: 600; }
-.bar-row { display: grid; grid-template-columns: 7.5em 1fr; align-items: center; gap: 10px; margin: 5px 0; }
-.bar-label { font-size: 13.5px; color: var(--ink2); }
-.bar-track { position: relative; height: 26px; }
-.bar { height: 100%; border-radius: 0 4px 4px 0; min-width: 2px; display: flex; align-items: center; }
-.bar.a { background: var(--s1); } .bar.b { background: var(--s2); }
-.bar-val { position: absolute; top: 0; height: 100%; display: flex; align-items: center; padding-left: 8px; font-weight: 600; font-variant-numeric: tabular-nums; font-size: 14px; }
-.gap-note { font-size: 13.5px; color: var(--ink2); margin: 2px 0 0 calc(7.5em + 10px); }
-.caveat { border-left: 3px solid var(--part-ink); background: var(--soft); padding: 8px 12px; font-size: 14px; color: var(--ink2); border-radius: 0 6px 6px 0; margin: 10px 0 14px; }
-details.alt { margin: 8px 0 18px; font-size: 14px; }
-details.alt summary { cursor: pointer; color: var(--link); }
-
-footer { margin-top: 40px; padding: 26px 0 50px; border-top: 1px solid var(--line); color: var(--ink2); font-size: 15px; }
-footer p { margin: 0 0 8px; max-width: 44em; }
-noscript, .err { display: block; padding: 12px; background: var(--miss-bg); color: var(--miss-ink); border-radius: 8px; }
-
+html, body { margin: 0; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 72px; }
+body { background: var(--paper); color: var(--ink); font: 17px/1.75 var(--sans); padding-bottom: var(--bar); }
+a { color: inherit; text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; text-decoration-thickness: 1px; transition: text-decoration-color .2s; }
+a:hover { text-decoration-color: currentColor; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
+.wrap { max-width: calc(var(--wrap) + 2 * var(--gut)); margin: 0 auto; padding: 0 var(--gut); }
+.measure { max-width: 38em; }
 [hidden] { display: none !important; }
-/* 矩阵：宽屏 4 列，窄屏每行一张卡 */
-.matrix thead th { white-space: nowrap; }
-.matrix td { min-width: 9em; }
+.skip-link { position: absolute; left: var(--gut); top: -60px; background: var(--ink); color: var(--paper); padding: 8px 14px; border-radius: 6px; z-index: 50; text-decoration: none; }
+.skip-link:focus { top: 12px; }
+.num { font-variant-numeric: tabular-nums; }
+h1, h2, h3 { font-weight: 600; margin: 0; letter-spacing: -0.01em; }
+h1, h2 { font-family: var(--serif); }
 
-@media (max-width: 720px) {
-  .wrap { padding: 0 16px; }
-  header { padding-top: 30px; }
-  .stack, .stack tbody, .stack tr, .stack td { display: block; width: 100%; }
-  .stack thead { display: none; }
-  .stack tr { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 6px 12px 8px; margin-bottom: 12px; }
-  .stack td { border: 0; padding: 6px 0; min-width: 0 !important; text-align: left !important; }
-  .stack td[data-l]::before { content: attr(data-l); display: block; font-size: 12px; color: var(--ink3); font-weight: 600; margin-bottom: 1px; }
-  .stack td.dash { display: none; }
-  .stack td.rowhead { font-size: 16px; padding-top: 8px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
-  .bar-row { grid-template-columns: 5.6em 1fr; gap: 8px; }
-  .gap-note { margin-left: 0; }
-  .chart { padding: 14px 12px 4px; }
+/* ---- 顶栏 ---- */
+.top { position: sticky; top: 0; z-index: 20; background: rgba(246, 241, 232, .94); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-bottom: 1px solid transparent; transition: border-color .2s; }
+.top.scrolled { border-bottom-color: var(--line); }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; font-size: 16px; text-decoration: none; }
+.brand-mark { display: flex; width: 26px; height: 12px; border-radius: 3px; overflow: hidden; }
+.brand-mark i { display: block; height: 100%; }
+.top .btn { min-height: 44px; padding: 0 20px; font-size: 16px; }
+
+/* ---- 按钮：一种形状，深墨色 ---- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; padding: 0 28px; border: 0; border-radius: var(--r); background: var(--ink); color: var(--paper); font: 600 19px/1.2 var(--sans); text-decoration: none; cursor: pointer; transition: background .15s, transform .15s, box-shadow .15s; -webkit-tap-highlight-color: transparent; }
+.btn:hover { background: #000; transform: translateY(-1px); }
+.btn:active { transform: translateY(1px) scale(.99); }
+.btn.ghost { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 2px var(--muted); }
+.btn.ghost:hover { box-shadow: inset 0 0 0 2px var(--ink); background: var(--card); }
+.btn.wide { width: 100%; }
+
+/* ---- 首屏 ---- */
+.hero { padding: 28px 0 24px; }
+.kicker { font-size: 15px; color: var(--muted); margin: 0 0 14px; font-weight: 500; }
+.kicker b { color: var(--ink); font-weight: 600; }
+.hero h1 { font-size: clamp(34px, 2.6vw + 18px, 52px); line-height: 1.22; margin: 0 0 16px; }
+.hero .sub { font-size: clamp(18px, .4vw + 16px, 21px); color: var(--ink2); margin: 0 0 24px; max-width: 36em; }
+.hero .sub strong { color: var(--ink); font-weight: 600; }
+
+.ledger { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px 24px 18px; }
+.ledger-q { font-size: 16px; font-weight: 600; margin: 0 0 8px; }
+.roles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 0 18px; }
+.role { min-height: 52px; border-radius: var(--r); border: 0; box-shadow: inset 0 0 0 2px var(--line2); background: var(--paper); color: var(--ink); font: 600 18px/1.2 var(--sans); cursor: pointer; transition: box-shadow .15s, background .15s, transform .15s; -webkit-tap-highlight-color: transparent; }
+.role:hover { box-shadow: inset 0 0 0 2px var(--ink); transform: translateY(-1px); }
+.role:active { transform: translateY(1px); }
+.role[aria-pressed="true"] { background: var(--ink); color: var(--paper); box-shadow: none; }
+
+.strip-groups { display: flex; gap: 4px; margin: 0 0 6px; font-size: 14px; color: var(--muted); font-weight: 500; }
+.strip-groups span { border-top: 2px solid var(--line2); padding-top: 4px; white-space: nowrap; overflow: hidden; }
+.strip { display: flex; gap: 4px; height: 80px; }
+.cell { position: relative; flex: 1 1 0; min-width: 0; border-radius: 6px; display: flex; flex-direction: column; justify-content: flex-end; padding: 8px 10px; transition: background-color .35s, color .35s; overflow: hidden; }
+.cell .lab { font-size: 15px; font-weight: 600; line-height: 1.25; white-space: nowrap; }
+.cell .lab .m { display: none; }
+.cell .st { position: absolute; top: 6px; right: 8px; font-size: 15px; font-weight: 700; line-height: 1; }
+.cell.g-cus { background-color: var(--c-cus); color: var(--ink); }
+.cell.g-mer { background-color: var(--c-mer); color: var(--ink); }
+.cell.g-rid { background-color: var(--c-rid); color: #fff; }
+.cell.g-plat { background-color: var(--c-plat); color: #fff; }
+.cell.is-no { background-color: var(--off); color: var(--off-ink); }
+.cell.is-no .st { font-size: 26px; top: 8px; right: 10px; font-family: var(--serif); }
+.cell.is-part { background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.55) 0 6px, transparent 6px 12px); }
+.strip-foot { display: flex; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; font-size: 14px; color: var(--muted); margin: 10px 0 0; }
+.legend-i { display: inline-flex; align-items: center; gap: 6px; margin-right: 14px; white-space: nowrap; }
+.legend-i b { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 4px; background: var(--c-cus); color: var(--ink); font-size: 12px; line-height: 1; }
+.legend-i b.p { background-color: var(--c-mer); background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.55) 0 3px, transparent 3px 6px); }
+.legend-i b.n { background: var(--off); color: var(--ink2); font-family: var(--serif); font-size: 15px; }
+.readout { margin: 16px 0 0; padding: 14px 0 0; border-top: 1px solid var(--line); font-size: 17px; min-height: 3.6em; }
+.readout p { margin: 0 0 4px; }
+.readout .k { font-weight: 600; }
+.readout .q { color: var(--ink2); }
+.case { margin: 12px 0 0; font-size: 15px; color: var(--ink2); }
+.case a { margin-left: 6px; }
+.tag { display: inline-block; font-size: 13px; font-weight: 600; line-height: 1; padding: 5px 8px; border-radius: 4px; background: var(--ink); color: var(--paper); vertical-align: 2px; margin-right: 8px; white-space: nowrap; }
+
+.hero-cta { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin: 20px 0 0; }
+.hero-cta .btn { min-width: 260px; }
+.hero-cta p { margin: 0; color: var(--muted); font-size: 15px; }
+
+/* ---- 报一单 ---- */
+.report { scroll-margin-top: 72px; }
+.report-box { background: var(--card); border: 2px solid var(--ink); border-radius: 14px; padding: 28px; margin: 0 0 48px; }
+.report-box h2 { font-size: 28px; margin: 0 0 14px; }
+.privacy { margin: 0 0 24px; padding: 14px 18px; border-radius: 8px; background: var(--sand); display: grid; grid-template-columns: 1fr 1fr; gap: 4px 24px; font-size: 16px; }
+.privacy p { margin: 0; }
+.privacy b { font-weight: 600; }
+.fgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px 24px; }
+.fgrid .full { grid-column: 1 / -1; }
+.f label, .f .lbl { display: block; font-size: 16px; font-weight: 600; margin: 0 0 6px; }
+.f .hint { font-weight: 400; color: var(--muted); font-size: 14px; }
+.f input[type=text] { width: 100%; height: 52px; padding: 0 14px; border: 2px solid var(--line2); border-radius: var(--r); background: var(--paper); color: var(--ink); font: 18px var(--sans); transition: border-color .15s; }
+.f input.money { font-size: 22px; font-variant-numeric: tabular-nums; }
+.f input[type=text]:focus { outline: none; border-color: var(--ink); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips button { min-height: 48px; min-width: 72px; padding: 0 16px; border: 0; border-radius: var(--r); box-shadow: inset 0 0 0 2px var(--line2); background: var(--paper); color: var(--ink); font: 500 17px var(--sans); cursor: pointer; transition: box-shadow .15s, background .15s; }
+.chips button:hover { box-shadow: inset 0 0 0 2px var(--ink); }
+.chips button[aria-pressed="true"] { background: var(--ink); color: var(--paper); box-shadow: none; }
+.gen-row { margin: 24px 0 0; }
+.out { margin: 24px 0 0; padding: 20px; border-radius: 12px; background: var(--paper); border: 1px solid var(--line); }
+.out h3 { font-size: 18px; margin: 0 0 10px; }
+.out pre { margin: 0 0 16px; padding: 14px 16px; background: var(--card); border: 1px dashed var(--line2); border-radius: 8px; white-space: pre-wrap; word-break: break-all; font: 18px/1.6 var(--sans); user-select: all; -webkit-user-select: all; }
+.out .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.toast { margin: 12px 0 0; padding: 10px 14px; border-radius: 8px; background: var(--ok-soft); color: var(--ok); font-weight: 600; font-size: 16px; }
+.small { font-size: 15px; color: var(--muted); }
+.out .small { margin: 12px 0 0; }
+
+/* ---- 下面几块：每块能折叠 ---- */
+.block { border-top: 1px solid var(--line2); }
+.block > summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 40px 0 8px; -webkit-tap-highlight-color: transparent; }
+.block > summary::-webkit-details-marker { display: none; }
+.block > summary h2 { font-size: clamp(26px, 1.2vw + 20px, 36px); line-height: 1.3; }
+.block > summary .cnt { flex: 1; font-size: 16px; color: var(--muted); font-weight: 500; }
+.block > summary .tog { flex: none; font-size: 15px; color: var(--muted); display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.block > summary .tog::after { content: ""; width: 9px; height: 9px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-3px); transition: transform .2s; }
+.block[open] > summary .tog::after { transform: rotate(-135deg) translateY(-1px); }
+.block > summary .tog .c { display: none; }
+.block[open] > summary .tog .o { display: none; }
+.block[open] > summary .tog .c { display: inline; }
+.block > summary:hover h2 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; text-decoration-color: var(--line2); }
+.block-body { padding: 0 0 56px; }
+.block-lead { color: var(--ink2); margin: 0 0 28px; }
+
+/* 三人视角卡片 */
+.views { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.view { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px 22px 18px; }
+.view h3 { font-size: 21px; margin: 0 0 14px; }
+.vgroup { margin: 0 0 14px; }
+.vgroup:last-child { margin-bottom: 0; }
+.vk { font-size: 14px; font-weight: 600; color: var(--muted); margin: 0 0 4px; display: flex; align-items: center; gap: 6px; }
+.vk .dot { width: 10px; height: 10px; border-radius: 2px; }
+.vk.yes .dot { background: var(--ok); }
+.vk.part .dot { background: repeating-linear-gradient(135deg, var(--c-mer) 0 3px, transparent 3px 5px); box-shadow: inset 0 0 0 1px var(--c-mer); }
+.vk.no .dot { background: var(--off); box-shadow: inset 0 0 0 1px var(--line2); }
+.vgroup ul { margin: 0; padding: 0; list-style: none; }
+.vgroup li { padding: 4px 0; line-height: 1.55; }
+.vgroup li .d { display: block; font-size: 15px; color: var(--ink2); }
+.vgroup.no p { margin: 0; color: var(--ink2); }
+.unverified { font-size: 13px; color: var(--muted); margin-left: 6px; white-space: nowrap; }
+
+/* 已收到的单子 */
+.tally { display: flex; align-items: center; gap: 16px 24px; flex-wrap: wrap; margin: 0 0 28px; }
+.tally-n { font-family: var(--serif); font-size: 34px; font-weight: 600; line-height: 1; }
+.tally-n small { font-size: 18px; font-family: var(--sans); font-weight: 500; margin-left: 4px; }
+.tally-dots { display: flex; flex-wrap: wrap; gap: 4px; max-width: 360px; }
+.tally-dots i { width: 14px; height: 14px; border-radius: 3px; background: var(--c-mer); }
+.tally-dots i.ok { background: var(--ok); }
+.tally-txt { flex: 1 1 280px; margin: 0; color: var(--ink2); font-size: 16px; }
+.orders { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.order { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+.order-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.order-who { font-weight: 600; font-size: 17px; line-height: 1.4; }
+.order-id { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.order-meta { font-size: 14px; color: var(--muted); margin-top: -6px; }
+.kv { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; margin: 0; font-size: 16px; }
+.kv dt { color: var(--ink2); }
+.kv dd { margin: 0; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.pairbar { display: grid; gap: 4px; font-size: 14px; color: var(--ink2); }
+.pairbar .row { display: grid; grid-template-columns: 6.5em 1fr; align-items: center; gap: 8px; }
+.pairbar .trk { height: 14px; background: var(--paper); border-radius: 3px; overflow: hidden; }
+.pairbar .fill { display: block; height: 100%; border-radius: 3px; }
+.pairbar .fill.a { background: var(--c-mer); }
+.pairbar .fill.b { background: var(--c-rid); }
+.order details { font-size: 15px; color: var(--ink2); margin-top: auto; }
+.order details summary { cursor: pointer; color: var(--ink2); min-height: 44px; display: flex; align-items: center; text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+.order details p { margin: 0 0 4px; }
+.footnote { margin: 24px 0 0; font-size: 14px; color: var(--muted); }
+.footnote p { margin: 0 0 2px; }
+.more-row { margin: 20px 0 0; }
+
+/* 公开资料 */
+.sources { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+.src { padding: 20px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 3em 1fr; gap: 0 12px; }
+.src::before { counter-increment: s; content: counter(s, decimal-leading-zero); font-family: var(--serif); color: var(--muted); font-size: 18px; line-height: 1.6; }
+.src h3 { font-size: 18px; line-height: 1.5; margin: 0 0 6px; font-family: var(--sans); }
+.src blockquote { margin: 0 0 8px; padding: 0 0 0 14px; border-left: 3px solid var(--line2); color: var(--ink2); font-size: 16px; }
+.src .meta { font-size: 14px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 0 14px; align-items: center; }
+.src .meta a { color: var(--ink); min-height: 44px; display: inline-flex; align-items: center; }
+.src .st { font-weight: 600; color: var(--ink2); }
+.src .st.miss { color: var(--ink); background: var(--off); padding: 0 6px; border-radius: 3px; }
+
+/* 方法 */
+.method { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.method > div { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
+.method h3 { font-size: 19px; margin: 0 0 8px; }
+.method p { margin: 0; color: var(--ink2); font-size: 16px; }
+.links { margin: 20px 0 0; display: flex; flex-wrap: wrap; gap: 0 28px; font-size: 16px; }
+.links a { min-height: 44px; display: inline-flex; align-items: center; }
+
+footer { border-top: 1px solid var(--line2); padding: 28px 0 48px; color: var(--muted); font-size: 15px; }
+footer p { margin: 0 0 6px; }
+.err, noscript p { display: block; padding: 12px 16px; border-radius: 8px; background: var(--sand); color: var(--ink); margin: 16px 0; }
+
+.dock { display: none; }
+
+/* 首屏进场：只一次 */
+.js .enter { opacity: 0; transform: translateY(10px); animation: enter .6s cubic-bezier(.2,.7,.2,1) forwards; }
+.js .enter.d1 { animation-delay: .08s; } .js .enter.d2 { animation-delay: .16s; } .js .enter.d3 { animation-delay: .24s; }
+@keyframes enter { to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .js .enter { opacity: 1; transform: none; }
 }
 
-/* ===== 极简报单 ===== */
-.wrap { max-width: 640px; }
-header { padding: 12px 0 2px; }
-h1 { font-size: 20px; margin: 0 0 4px; }
-.lead { font-size: 14px; margin: 0 0 10px; color: var(--ink); }
-.form { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
-.q { margin: 0 0 10px; padding: 0; border: 0; min-width: 0; }
-.q > legend, .q > .ql { font-size: 15px; font-weight: 700; padding: 0; margin: 0 0 4px; display: block; }
-.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.choices.c4 { grid-template-columns: repeat(4, 1fr); }
-.choices.c3 { grid-template-columns: repeat(3, 1fr); }
-.choices label { position: relative; display: block; }
-.choices input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
-.choices span { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 44px; white-space: nowrap; padding: 4px 6px; border: 2px solid var(--line); border-radius: 10px; font-size: 17px; font-weight: 600; background: var(--bg); line-height: 1.2; }
-.choices.c4 span, .choices.c3 span { font-size: 15px; min-height: 40px; padding: 4px 2px; }
-.choices input:checked + span { border-color: var(--link); background: var(--yes-bg); color: var(--yes-ink); }
-.choices input:focus-visible + span { outline: 3px solid var(--link); outline-offset: 1px; }
-.field { margin: 0 0 8px; }
-.field label { display: block; font-size: 15px; font-weight: 600; margin-bottom: 3px; }
-.field .lbl { display: block; font-size: 15px; font-weight: 600; margin-bottom: 3px; }
-.field .choices label { margin-bottom: 0; }
-.field .hint { font-weight: 400; color: var(--ink3); font-size: 13px; }
-.field input[type=text], .field input[type=number], .field input:not([type]) { width: 100%; height: 46px; font-size: 22px; padding: 0 12px; border: 2px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); font-family: inherit; }
-.field input.note { font-size: 16px; }
-.field input:focus { outline: none; border-color: var(--link); }
-.btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 54px; border: 0; border-radius: 12px; font-size: 20px; font-weight: 700; background: var(--ink); color: var(--bg); cursor: pointer; text-decoration: none; font-family: inherit; }
-.btn.go { background: var(--link); color: #fff; }
-.btn.alt { background: var(--soft); color: var(--ink); border: 2px solid var(--line); font-size: 17px; min-height: 48px; }
-.result { margin-top: 14px; background: var(--surface); border: 2px solid var(--link); border-radius: 14px; padding: 14px; }
-.result h2 { font-size: 17px; margin: 0 0 8px; }
-.result pre { white-space: pre-wrap; word-break: break-all; margin: 0 0 10px; padding: 10px 12px; background: var(--soft); border-radius: 10px; font: 17px/1.6 inherit; font-family: inherit; user-select: all; }
-.toast { text-align: center; font-weight: 700; color: var(--ok-ink); background: var(--ok-bg); border-radius: 8px; padding: 6px; margin: 8px 0 0; }
-.steps { color: var(--ink2); font-size: 14px; margin: 12px 0 8px; }
-.go2 { display: grid; gap: 8px; }
-.gh { text-align: center; margin: 12px 0 0; }
-.sum-title { font-size: 20px; margin: 0 0 4px; }
-.sum-lead { color: var(--ink2); margin: 0 0 6px; font-size: 15px; }
-#main-sum { margin-top: 30px; }
-@media (min-width: 721px) { .choices.c4 span { font-size: 16px; } }
-/* 已收到的单子：手机上做成卡片，数字两列摆 */
-@media (max-width: 720px) {
-  #orders tr { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
-  #orders td.rowhead, #orders td.quote { grid-column: 1 / -1; }
-  #orders td.num { white-space: normal; font-size: 18px; font-weight: 600; }
-  #orders td.num.dash { display: block; font-size: 15px; font-weight: 400; }
-  #orders td.quote { border-top: 1px solid var(--line); margin-top: 4px; }
+@media (max-width: 1023px) {
+  .views, .orders, .method { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 719px) {
+  :root { --gut: 20px; --bar: calc(76px + env(safe-area-inset-bottom)); }
+  html { scroll-padding-top: 16px; }
+  .top { position: static; }
+  .top .wrap { height: 52px; }
+  .top .btn { display: none; }
+  .hero { padding: 16px 0 36px; }
+  .kicker { margin-bottom: 10px; }
+  .hero h1 { margin-bottom: 12px; }
+  .hero .sub { margin-bottom: 22px; }
+  .ledger { padding: 18px 12px 16px; }
+  .roles { gap: 8px; margin-bottom: 18px; }
+  .role { font-size: 17px; }
+  .strip { height: 78px; gap: 3px; }
+  .strip-groups { gap: 3px; font-size: 13px; }
+  .cell { padding: 6px 5px; }
+  .cell .lab { font-size: 14px; }
+  .cell .lab .d { display: none; }
+  .cell .lab .m { display: inline; }
+  .cell .st { top: 5px; right: 5px; font-size: 13px; }
+  .cell.is-no .st { font-size: 22px; right: 6px; }
+  .readout { min-height: 6em; font-size: 16px; }
+  .hero-cta .btn { width: 100%; min-width: 0; }
+  .report-box { padding: 20px 16px; margin: 0 0 40px; }
+  .report-box h2 { font-size: 24px; }
+  .privacy { grid-template-columns: 1fr; padding: 12px 14px; }
+  .fgrid { grid-template-columns: 1fr; gap: 18px; }
+  .chips { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .chips button { min-width: 0; padding: 0 6px; }
+  .out .two { grid-template-columns: 1fr; }
+  .views, .orders, .method { grid-template-columns: 1fr; gap: 12px; }
+  .block > summary { padding-top: 32px; }
+  .block-body { padding-bottom: 44px; }
+  .tally-n { font-size: 28px; }
+  .src { grid-template-columns: 1fr; }
+  .src::before { font-size: 15px; }
+  .dock { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 10px var(--gut) calc(10px + env(safe-area-inset-bottom)); background: rgba(246, 241, 232, .96); border-top: 1px solid var(--line); transition: transform .25s; }
+  .dock .btn { width: 100%; }
+  .dock.away { transform: translateY(110%); }
 }
 </style>
 </head>
 <body>
-<div class="wrap">
-<header>
-  <h1>外卖这一单，到底怎么分的钱</h1>
-  <p class="lead">骑手、商家、点外卖的都能填，只填数字，不留名字。</p>
+<!-- 外卖账本 v2。一页数据调查，不是公司官网：暖纸色，深墨按钮，红色只给「平台留下多少」。
+     系统字体（标题用系统宋体，没有就回落黑体）。不加载外部字体、图片、统计脚本；数据只读 data.json。 -->
+<header class="top" id="topbar">
+  <div class="wrap">
+    <a class="skip-link" href="#top">跳到正文</a>
+    <a class="brand" href="#top" aria-label="外卖账本，回到开头"><span class="brand-mark" aria-hidden="true"><i style="width:35%;background:var(--c-cus)"></i><i style="width:25%;background:var(--c-mer)"></i><i style="width:20%;background:var(--c-rid)"></i><i style="width:20%;background:var(--c-plat)"></i></span>外卖账本</a>
+    <a class="btn" href="#report" data-open-report>匿名报一单</a>
+  </div>
 </header>
 
-<form class="form" id="f" autocomplete="off" novalidate>
-  <fieldset class="q"><legend>我是</legend>
-    <div class="choices" id="c-role">
-      <label><input type="radio" name="role" value="众包骑手" checked><span>骑手（众包）</span></label>
-      <label><input type="radio" name="role" value="专送骑手"><span>骑手（专送）</span></label>
-      <label><input type="radio" name="role" value="商家"><span>商家</span></label>
-      <label><input type="radio" name="role" value="顾客"><span>点外卖的顾客</span></label>
+<main id="top">
+<section class="hero">
+  <div class="wrap">
+    <p class="kicker enter">一个公开调查 · <b>已收到 <span class="num" data-n-orders>13</span> 单</b></p>
+    <h1 class="enter d1">一单外卖的钱，<br>你只看得见一截</h1>
+    <p class="sub enter d2">这笔钱拆成好几份。顾客、商家、骑手各看得到其中几个数，<strong>只有平台看得全</strong>。点一下你是谁，看看你那一截。</p>
+
+    <div class="ledger enter d3" id="ledger">
+      <p class="ledger-q" id="roles-label">我是</p>
+      <div class="roles" role="group" aria-labelledby="roles-label">
+        <button type="button" class="role" data-role="customer" aria-pressed="false">顾客</button>
+        <button type="button" class="role" data-role="merchant" aria-pressed="false">商家</button>
+        <button type="button" class="role" data-role="rider" aria-pressed="false">骑手</button>
+      </div>
+      <div role="img" aria-labelledby="readout">
+        <div class="strip-groups" id="strip-groups" aria-hidden="true"></div>
+        <div class="strip" id="strip" aria-hidden="true"></div>
+      </div>
+      <div class="strip-foot">
+        <span><span class="legend-i"><b>✓</b>看得见</span><span class="legend-i"><b class="p">半</b>一部分 / 说法不一</span><span class="legend-i"><b class="n">?</b>看不见</span></span>
+        <span>格子大小不代表金额</span>
+      </div>
+      <div class="readout" id="readout" aria-live="polite">
+        <p>一单的钱分到这几处。<span class="k">三个身份谁都凑不齐这一条</span>，红色那格「平台留下多少」，谁都看不见。</p>
+      </div>
+      <p class="case" id="case" hidden></p>
     </div>
-  </fieldset>
-  <fieldset class="q"><legend>平台</legend>
-    <div class="choices c4">
-      <label><input type="radio" name="plat" value="美团" checked><span>美团</span></label>
-      <label><input type="radio" name="plat" value="饿了么"><span>饿了么</span></label>
-      <label><input type="radio" name="plat" value="京东"><span>京东</span></label>
-      <label><input type="radio" name="plat" value="其他平台"><span>其他</span></label>
+
+    <div class="hero-cta">
+      <a class="btn" href="#report" data-open-report>匿名报一单</a>
+      <p>一分钟，每一项都能空着。不存你的信息。</p>
     </div>
-  </fieldset>
-  <div class="q" id="money">
-    <div class="field" data-for="众包骑手 专送骑手"><label for="v-phone">手机上显示这单收入（元）</label><input id="v-phone" inputmode="decimal" placeholder="例：4.3"></div>
-    <div class="field" data-for="众包骑手 专送骑手"><label for="v-receipt">小票上印的「骑手可得」（元）<span class="hint">　没有就空着</span></label><input id="v-receipt" inputmode="decimal" placeholder="例：8"></div>
-    <div class="field" data-for="专送骑手" hidden><label for="v-promised">入职时站点说好的单价（元/单）<span class="hint">　没说过就空着</span></label><input id="v-promised" inputmode="decimal" placeholder="例：6"></div>
-    <div class="field" data-for="专送骑手" hidden><label for="v-actual">现在实际按多少算（元/单）</label><input id="v-actual" inputmode="decimal" placeholder="例：5"></div>
-    <div class="field" data-for="专送骑手" hidden><span class="lbl">站点给你的补贴有哪些<span class="hint">　可多选</span></span>
-      <div class="choices c4" style="margin-top:6px">
-        <label><input type="checkbox" name="sub" value="距离"><span>距离</span></label>
-        <label><input type="checkbox" name="sub" value="重量"><span>重量</span></label>
-        <label><input type="checkbox" name="sub" value="全勤"><span>全勤</span></label>
-        <label><input type="checkbox" name="sub" value="阶梯价"><span>阶梯价</span></label>
-      </div></div>
-    <div class="field" data-for="商家" hidden><label for="v-mfee">这单被扣的配送费（元）</label><input id="v-mfee" inputmode="decimal" placeholder="例：8"></div>
-    <div class="field" data-for="商家" hidden><label for="v-comm">被扣的佣金（元）</label><input id="v-comm" inputmode="decimal" placeholder="例：3.5"></div>
-    <div class="field" data-for="顾客" hidden><label for="v-cfee">我付的配送费（元）</label><input id="v-cfee" inputmode="decimal" placeholder="例：5"></div>
   </div>
-  <fieldset class="q"><legend>城市</legend>
-    <div class="choices c4">
-      <label><input type="radio" name="city" value="一线" ><span>一线</span></label>
-      <label><input type="radio" name="city" value="二线"><span>二线</span></label>
-      <label><input type="radio" name="city" value="三线及以下"><span>三线以下</span></label>
-      <label><input type="radio" name="city" value="" checked><span>不说</span></label>
-    </div>
-  </fieldset>
-  <div class="field"><label for="v-note">备注<span class="hint">　一句话，可不写</span></label><input id="v-note" class="note" type="text" maxlength="80" placeholder="例：下雨天，约 3 公里"></div>
-  <button type="button" class="btn go" id="gen">生成</button>
-  <p class="small" style="margin:6px 0 0;text-align:center">都可以空着；不往任何服务器发数据。</p>
-</form>
-
-<section class="result" id="result" hidden>
-  <h2>整理好了，点下面复制</h2>
-  <pre id="out"></pre>
-  <button type="button" class="btn" id="copy">复制</button>
-  <div class="toast" id="toast" role="status" hidden></div>
-  <p class="steps">复制后，发给我就行（选一个）：</p>
-  <div class="go2">
-    <a class="btn alt" id="go-bili" href="https://message.bilibili.com/#/whisper/mid3747570125899919" target="_blank" rel="noopener">去B站私信我</a>
-    <a class="btn alt" id="go-mail" href="#">发邮件</a>
-  </div>
-  <p class="small" style="margin:8px 0 0">手机上点B站可能会跳到 App，没关系，粘贴发出去就行。</p>
-</section>
-<p class="small gh">有 GitHub 号的，也可以<a id="gh-form" href="#">在这里提</a></p>
-
-
-<noscript><p>这个页面需要 JavaScript 来读取数据；数据本身在 <a href="data.json">data.json</a>。</p></noscript>
-<div id="err" class="err" hidden></div>
-
-<main id="main-sum">
-<h2 class="sum-title">大家报上来的，汇总在下面</h2>
-<p class="sum-lead">一单外卖的钱，顾客、商家、骑手各自只能看到其中几个数，没有哪一方看得到全部。下面是公开资料和已经收到的单子。目前单子很少，多数是当事人自己说的，请当线索看，别当结论。</p>
-<section id="s-matrix">
-  <h2>① 谁看得到哪个数</h2>
-  <p class="sub">按顾客、商家、骑手三个角度，列出一单钱里的几个数各自能不能看到。</p>
-  <div class="legend" id="vis-legend"></div>
-  <div class="scroll"><table class="tbl stack matrix" id="matrix"></table></div>
-  <p class="small">标「骑手说的，还没证实」的，是骑手自己讲的，还没有平台或官方文件能证明。</p>
 </section>
 
-<section id="s-orders">
-  <h2>② 已收到的单子</h2>
-  <p class="sub">每一条标了来源类型。<span class="tag">本人说的</span> 是当事人自己讲的；<span class="tag strong">有凭证</span> 是附了别人能去查的证据。目前全部是「本人说的」。没填的格子显示「—」，表示这一单没给这个数。</p>
-  <div class="scroll"><table class="tbl stack" id="orders"></table></div>
+<section class="report wrap" id="report" aria-labelledby="report-h" hidden>
+  <div class="report-box">
+    <h2 id="report-h">报一单你看得见的数</h2>
+    <div class="privacy">
+      <p><b>不存你的信息。</b>这页不往任何地方发数据，字只在你手机上拼好，你自己复制发给我。</p>
+      <p><b>别发截图，别写工号</b>、名字、电话、店名、订单号。只要数字。</p>
+    </div>
+    <form id="f" autocomplete="off" novalidate>
+      <div class="fgrid">
+        <div class="f full"><span class="lbl" id="l-who">我是 <span class="hint">可不选</span></span>
+          <div class="chips" data-name="who" role="group" aria-labelledby="l-who">
+            <button type="button" data-v="骑手" aria-pressed="false">骑手</button><button type="button" data-v="商家" aria-pressed="false">商家</button><button type="button" data-v="顾客" aria-pressed="false">顾客</button>
+          </div></div>
+        <div class="f full"><span class="lbl" id="l-plat">平台</span>
+          <div class="chips" data-name="plat" role="group" aria-labelledby="l-plat">
+            <button type="button" data-v="美团" aria-pressed="false">美团</button><button type="button" data-v="饿了么" aria-pressed="false">饿了么</button><button type="button" data-v="京东" aria-pressed="false">京东</button><button type="button" data-v="其他平台" aria-pressed="false">其他</button>
+          </div></div>
+        <div class="f"><label for="v-city">城市 <span class="hint">城市名或几线城市</span></label><input type="text" id="v-city" maxlength="20" placeholder="例：成都"></div>
+        <div class="f"><label for="v-cus">顾客付的配送费 <span class="hint">元，记不清填大概</span></label><input type="text" class="money" id="v-cus" inputmode="decimal" placeholder="例：4.5"></div>
+        <div class="f"><label for="v-rid">骑手这单到手 <span class="hint">元，记不清填大概</span></label><input type="text" class="money" id="v-rid" inputmode="decimal" placeholder="例：4.3"></div>
+        <div class="f"><label for="v-mer">商家被扣的 <span class="hint">元，配送费加佣金</span></label><input type="text" class="money" id="v-mer" inputmode="decimal" placeholder="例：8"></div>
+        <div class="f full"><label for="v-note">一句话备注 <span class="hint">距离、天气、几点，可不写</span></label><input type="text" id="v-note" maxlength="80" placeholder="例：下雨，约 3 公里，晚上 8 点"></div>
+      </div>
+      <div class="gen-row"><button type="button" class="btn wide" id="gen">生成要发的文字</button></div>
+    </form>
+    <div class="out" id="out" hidden>
+      <h3>整理好了，发给我就行</h3>
+      <pre id="out-text"></pre>
+      <div class="two">
+        <a class="btn" id="go-bili" href="https://message.bilibili.com/#/whisper/mid3747570125899919" target="_blank" rel="noopener">复制，去B站私信发给我</a>
+        <a class="btn ghost" id="go-mail" href="mailto:lan.yibeizichisu@gmail.com?subject=%E6%8A%A5%E4%B8%80%E5%8D%95">用邮件发</a>
+      </div>
+      <div class="toast" id="toast" role="status" hidden></div>
+      <p class="small">手机上点B站会跳到 App，进私信粘贴发出去就行。复制没成功的话，长按上面那段字手动复制。</p>
+      <p class="small">会用 GitHub 的，也可以<a id="gh-issue" href="https://github.com/BlueTriangleG/waimai-ledger/issues/new?template=report-order.yml" target="_blank" rel="noopener">开一个 Issue 报</a>。</p>
+    </div>
+  </div>
+</section>
 
-  <h3 style="font-size:17px;margin:26px 0 4px">同一单，两个数差多少</h3>
-  <p class="sub" style="margin-bottom:0">只画两个数都有的单子，单位元。</p>
-  <div class="caveat">现在只有 <b id="n-pairs">2</b> 单，全是当事人自己说的，没有一单查实过。这张图只是把几个数摆在一起看，说明不了「平台一般扣多少」。</div>
-  <div class="legend" id="chart-legend"></div>
-  <div class="chart" id="chart"></div>
-  <details class="alt"><summary>看成表格</summary>
-    <div class="scroll"><table class="tbl" id="pair-table"></table></div>
+<noscript><div class="wrap"><p>这页要 JavaScript 才能画图和生成报单文字。数据本身在 <a href="data.json">data.json</a>；报一单可以直接发邮件到 lan.yibeizichisu@gmail.com，只写数字。</p></div></noscript>
+<div class="wrap"><div id="err" class="err" hidden></div></div>
+
+<div class="wrap">
+  <details class="block" id="who-sees" open>
+    <summary><h2>谁看得见哪个数</h2><span class="tog"><span class="o">展开</span><span class="c">收起</span></span></summary>
+    <div class="block-body">
+      <p class="block-lead measure">同一单里的几个数，换个身份，看得见的就不一样。标「待核」的是骑手自己说的，还没有平台或官方文件证实。</p>
+      <div class="views" id="views"></div>
+    </div>
   </details>
-</section>
 
-<section id="s-sources">
-  <h2>③ 公开资料</h2>
-  <p class="sub">我们去读了原文才记下来的几条。「已读原件」是读到了年报、公告这类原始文件；「已读原页」是读到了转载或报道页本身；「没找到」是搜了但没有，这一条也算结果。</p>
-  <div class="scroll"><table class="tbl stack" id="sources"></table></div>
-</section>
+  <details class="block" id="orders-block" open>
+    <summary><h2>已收到的单子</h2><span class="tog"><span class="o">展开</span><span class="c">收起</span></span></summary>
+    <div class="block-body">
+      <div class="tally">
+        <div class="tally-n num"><span data-n-orders>13</span><small>单</small></div>
+        <div class="tally-dots" id="tally-dots" aria-hidden="true"></div>
+        <p class="tally-txt" id="tally-txt">目前全是当事人自己说的或媒体转述，一单都还没核实过。请当线索看，别当结论。</p>
+      </div>
+      <div class="orders" id="orders"></div>
+      <div class="more-row"><button type="button" class="btn ghost" id="more" hidden>看全部单子</button></div>
+      <div class="footnote">
+        <p>* 每张卡只列这一单报了的数，没报的不写。单子少，不算平均数和百分比。</p>
+        <p>数据来源：B站评论和私信、网帖、媒体报道，截至 <span class="num" data-built></span>。</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="block" id="sources-block">
+    <summary><h2>公开资料</h2><span class="cnt num" id="n-sources"></span><span class="tog"><span class="o">展开</span><span class="c">收起</span></span></summary>
+    <div class="block-body">
+      <p class="block-lead measure">读到原文才记下来的几条。「已读原件」是读了年报、公告本身；「已读原页」是读了报道或转载页；搜了没找到的也列着，这也算结果。</p>
+      <ol class="sources" id="sources"></ol>
+    </div>
+  </details>
+
+  <details class="block" id="method" open>
+    <summary><h2>方法和怎么纠错</h2><span class="tog"><span class="o">展开</span><span class="c">收起</span></span></summary>
+    <div class="block-body">
+      <div class="method">
+        <div><h3>只认数和原文</h3><p>能核的写清出处，某个人的经历就标「经历」，找不到的照实写「没找到」。</p></div>
+        <div><h3>一个人说的不算规律</h3><p>两方的数对上了，或者不同城市好几个人报了同一种情况，才往上升一级。</p></div>
+        <div><h3>错了就改</h3><p>哪条数不对、哪个出处读错了，B站私信或邮件告诉我。核实后改，改动记在更新记录里。</p></div>
+      </div>
+      <p class="links">
+        <a id="l-method" href="https://github.com/BlueTriangleG/waimai-ledger/blob/main/METHOD.md">看完整方法</a>
+        <a id="l-data" href="https://github.com/BlueTriangleG/waimai-ledger/tree/main/data">下载全部数据</a>
+        <a id="l-log" href="https://github.com/BlueTriangleG/waimai-ledger/blob/main/CHANGELOG.md">看更新记录</a>
+        <a id="l-fix" href="https://github.com/BlueTriangleG/waimai-ledger/issues/new?template=correction.yml">在 GitHub 挑错</a>
+      </p>
+    </div>
+  </details>
+</div>
 </main>
 
 <footer>
-  <p>数据和方法都开源，欢迎挑错：每一条数据在 <a id="f-data" href="#">data/</a>，方法写在 <a id="f-method" href="#">METHOD.md</a>。发现哪条不对，到 <a id="f-issues" href="#">Issues</a> 提一条「挑错」，附上证据链接就行。</p>
-  <p class="small">数据更新于 <span id="built"></span>。提交的数字会被公开；请不要提交骑手 uid、姓名、电话、店名、订单号。</p>
+  <div class="wrap">
+    <p>外卖账本，B站「一辈子吃素」做的公开调查。数据更新于 <span class="num" data-built></span>。</p>
+    <p>报上来的数字会公开，报料人不公开。数据和代码开源。</p>
+  </div>
 </footer>
-</div>
+
+<div class="dock" id="dock"><a class="btn" href="#report" data-open-report>匿名报一单</a></div>
 
 <script>
 (function () {
   "use strict";
   var EMAIL = "lan.yibeizichisu@gmail.com";
-  var SYM = { yes: "✓", part: "◐", no: "✗" };
+  var REPO = "https://github.com/BlueTriangleG/waimai-ledger";
+  var $ = function (id) { return document.getElementById(id); };
+  var each = function (list, fn) { Array.prototype.forEach.call(list, fn); };
 
   function el(tag, attrs, kids) {
     var n = document.createElement(tag);
     if (attrs) for (var k in attrs) {
+      if (attrs[k] == null) continue;
       if (k === "text") n.textContent = attrs[k];
       else if (k === "class") n.className = attrs[k];
       else n.setAttribute(k, attrs[k]);
     }
-    (kids || []).forEach(function (c) { if (c) n.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    (kids || []).forEach(function (c) { if (c != null && c !== false) n.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
     return n;
   }
-  function fill(table, heads, rows) {
-    var thead = el("thead", null, [el("tr", null, heads.map(function (h) {
-      return el("th", { text: h.t, class: h.num ? "num" : "" });
-    }))]);
-    table.appendChild(thead);
-    var tb = el("tbody");
-    rows.forEach(function (r) { tb.appendChild(r); });
-    table.appendChild(tb);
-  }
-  function plain(t) { return String(t).replace(/(骑手)?口述待核/g, "骑手说的，还没证实").replace(/(骑手)?口述/g, "骑手说的"); }
-  function money(v) { return v === "" || v == null ? null : v; }
+  function plain(t) { return String(t || "").replace(/(骑手)?口述待核/g, "骑手说的，待核").replace(/(骑手)?口述/g, "骑手说的"); }
 
-  function badge(c) {
-    var b = el("span", { class: "badge b-" + c.level }, [el("i", { text: SYM[c.level], "aria-hidden": "true" }), c.word]);
-    var td = el("td", null, [b]);
-    if (c.detail) td.appendChild(el("span", { class: "detail", text: plain(c.detail) }));
-    return td;
+  var top = $("topbar");
+  window.addEventListener("scroll", function () { top.classList.toggle("scrolled", window.scrollY > 8); }, { passive: true });
+
+  /* ===== 一单钱的条。这里只定格子的顺序、分组和短名；谁看得见全从 data.json 的 visibility 读 ===== */
+  var LAYOUT = [
+    { number: "商品金额", short: "商品钱", m: "商品", group: "cus" },
+    { number: "顾客实付配送费", short: "配送费", m: "配送", group: "cus" },
+    { number: "商家被扣佣金/技术服务费", short: "佣金", group: "mer" },
+    { number: "商家被扣配送服务费", short: "配送费", m: "配送", group: "mer" },
+    { number: "骑手本单收入", short: "到手", group: "rid" },
+    { number: "平台留下多少", short: "留下", group: "plat" }
+  ];
+  var GROUPS = { cus: "顾客付的", mer: "商家被扣的", rid: "骑手", plat: "平台", other: "其他" };
+  var ROLE_NAME = { customer: "顾客", merchant: "商家", rider: "骑手" };
+  var NICE = {
+    "商品金额": "商品钱", "顾客实付配送费": "顾客付的配送费", "商家被扣佣金/技术服务费": "商家被扣的佣金",
+    "商家被扣配送服务费": "商家被扣的配送费", "骑手本单收入": "骑手这单到手多少", "平台留下多少": "平台留下多少"
+  };
+  function nice(n) { return NICE[n] || n; }
+
+  var VIS = [];
+  function buildStrip(vis) {
+    var byNum = {}; vis.forEach(function (v) { byNum[v.number] = v; });
+    var rows = [];
+    LAYOUT.forEach(function (L) { if (byNum[L.number]) { rows.push({ v: byNum[L.number], short: L.short, m: L.m || L.short, group: L.group }); delete byNum[L.number]; } });
+    Object.keys(byNum).forEach(function (k) { rows.push({ v: byNum[k], short: k.slice(0, 3), m: k.slice(0, 2), group: "other" }); });
+    VIS = rows;
+    var strip = $("strip"), groups = $("strip-groups");
+    strip.innerHTML = ""; groups.innerHTML = "";
+    var last = null, gEl = null, gCount = 0;
+    rows.forEach(function (r, i) {
+      if (r.group !== last) {
+        if (gEl) gEl.style.flex = gCount + " 1 0";
+        gEl = el("span", { text: GROUPS[r.group] }); groups.appendChild(gEl); last = r.group; gCount = 0;
+      }
+      gCount++;
+      strip.appendChild(el("div", { class: "cell g-" + (r.group === "other" ? "rid" : r.group) }, [
+        el("span", { class: "st" }), el("span", { class: "lab" }, [el("span", { class: "d", text: r.short }), el("span", { class: "m", text: r.m })])
+      ]));
+    });
+    if (gEl) gEl.style.flex = gCount + " 1 0";
+  }
+
+  function uniqDetails(list, role) {
+    var seen = {}, out = [];
+    list.forEach(function (r) { var d = plain(r.v[role].detail); if (d && !seen[d]) { seen[d] = 1; out.push(d); } });
+    return out.length ? out.join("；") + "。" : "";
+  }
+  function setRole(role) {
+    each(document.querySelectorAll(".role"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-role") === role)); });
+    var cells = $("strip").children, yes = [], part = [], no = [];
+    VIS.forEach(function (r, i) {
+      var c = cells[i]; if (!c) return;
+      c.classList.remove("is-no", "is-part");
+      var st = c.querySelector(".st");
+      if (!role) { st.textContent = ""; return; }
+      var s = r.v[role];
+      if (s.level === "no") { c.classList.add("is-no"); st.textContent = "?"; no.push(r); }
+      else if (s.level === "part") { c.classList.add("is-part"); st.textContent = "半"; part.push(r); }
+      else { st.textContent = "✓"; yes.push(r); }
+    });
+    var out = $("readout"); out.innerHTML = "";
+    if (!role) {
+      out.appendChild(el("p", null, ["一单的钱分到这几处。", el("span", { class: "k", text: "三个身份谁都凑不齐这一条" }), "，红色那格「平台留下多少」，谁都看不见。"]));
+      return;
+    }
+    function names(list, withDetail) {
+      return list.map(function (r) {
+        var s = r.v[role];
+        return nice(r.v.number) + (withDetail && s.detail && !s.same_as_above ? "（" + plain(s.detail) + "）" : "");
+      }).join("、");
+    }
+    var who = ROLE_NAME[role];
+    if (yes.length) out.appendChild(el("p", null, [el("span", { class: "k", text: who + "看得见：" }), names(yes, true) + "。"]));
+    if (part.length) out.appendChild(el("p", null, [el("span", { class: "k", text: "说不准：" }), names(part, false) + "。" + uniqDetails(part, role)]));
+    if (no.length) out.appendChild(el("p", { class: "q" }, [el("span", { class: "k", text: "看不见（打问号的）：" }), names(no, false) + "。"]));
+    preselectWho(role);
+  }
+  each(document.querySelectorAll(".role"), function (b) {
+    b.addEventListener("click", function () {
+      setRole(b.getAttribute("aria-pressed") === "true" ? null : b.getAttribute("data-role"));
+    });
+  });
+
+  /* ===== 三人视角卡片 ===== */
+  function renderViews() {
+    var box = $("views"); box.innerHTML = "";
+    ["customer", "merchant", "rider"].forEach(function (role) {
+      var yes = [], part = [], no = [];
+      VIS.forEach(function (r) { var s = r.v[role]; (s.level === "yes" ? yes : s.level === "part" ? part : no).push(r); });
+      var card = el("article", { class: "view" }, [el("h3", { text: ROLE_NAME[role] + "看得见的" })]);
+      function li(r) {
+        var s = r.v[role];
+        var flag = /待核/.test(r.v.note) && (role === "rider" || /骑手/.test(s.detail)) ? el("span", { class: "unverified", text: "待核" }) : null;
+        var d = s.detail && !s.same_as_above ? el("span", { class: "d", text: plain(s.detail) }) : null;
+        return el("li", null, [nice(r.v.number), flag, d]);
+      }
+      if (yes.length) card.appendChild(el("div", { class: "vgroup" }, [el("p", { class: "vk yes" }, [el("i", { class: "dot" }), "看得见"]), el("ul", null, yes.map(li))]));
+      if (part.length) card.appendChild(el("div", { class: "vgroup" }, [el("p", { class: "vk part" }, [el("i", { class: "dot" }), "一部分 / 说法不一"]), el("ul", null, part.map(li))]));
+      if (no.length) card.appendChild(el("div", { class: "vgroup no" }, [el("p", { class: "vk no" }, [el("i", { class: "dot" }), "看不见"]), el("p", { text: no.map(function (r) { return nice(r.v.number); }).join("、") })]));
+      box.appendChild(card);
+    });
+  }
+
+  /* ===== 已收到的单子 ===== */
+  var FIELDS = [["商品金额", "order_price"], ["顾客付配送费", "user_paid_delivery"], ["商家被扣", "merchant_charged_total"], ["小票标给骑手", "merchant_shown_rider_fee"], ["骑手到手", "rider_income"]];
+  var SHOW = 6;
+  function known(v) { return v && v.indexOf("不详") !== 0; }
+  function renderOrders(d) {
+    var orders = d.orders.slice().reverse(); // 新收到的在前
+    var nOk = d.orders.filter(function (o) { return o.grade_tag === "可核"; }).length;
+    each(document.querySelectorAll("[data-n-orders]"), function (n) { n.textContent = d.orders.length; });
+    var dots = $("tally-dots"); dots.innerHTML = "";
+    d.orders.forEach(function (o) { dots.appendChild(el("i", { class: o.grade_tag === "可核" ? "ok" : null })); });
+    $("tally-txt").textContent = nOk
+      ? "其中 " + nOk + " 单能核实（绿色），其余是当事人自己说的或媒体转述。"
+      : "目前全是当事人自己说的或媒体转述，一单都还没核实过。请当线索看，别当结论。";
+    var pairsById = {};
+    d.pairs.forEach(function (p) { (pairsById[p.id] = pairsById[p.id] || []).push(p); });
+    var box = $("orders"); box.innerHTML = "";
+    orders.forEach(function (o, i) {
+      var meta = [o.platform, o.mode, o.city_tier, o.period].filter(known).join(" · ");
+      var kv = el("dl", { class: "kv" });
+      FIELDS.forEach(function (f) {
+        var v = o[f[1]]; if (!v) return;
+        kv.appendChild(el("dt", { text: f[0] })); kv.appendChild(el("dd", { text: v + " 元" }));
+      });
+      if (o.tip_in_income) { kv.appendChild(el("dt", { text: "其中顾客打赏" })); kv.appendChild(el("dd", { text: o.tip_in_income + " 元" })); }
+      var card = el("article", { class: "order", id: "order-" + o.id, "data-extra": i >= SHOW ? "1" : null }, [
+        el("div", { class: "order-h" }, [el("span", { class: "order-who", text: o.reporter_role }), el("span", { class: "order-id", text: o.id + " · " + o.grade_tag })]),
+        meta ? el("div", { class: "order-meta", text: meta }) : null,
+        kv.children.length ? kv : null
+      ]);
+      (pairsById[o.id] || []).forEach(function (p) {
+        var mx = Math.max(p.a, p.b) || 1;
+        card.appendChild(el("div", { class: "pairbar", role: "img", "aria-label": p.a_label + " " + p.a + " 元，骑手到手 " + p.b + " 元" }, [
+          el("div", { class: "row" }, [el("span", { text: p.a_label }), el("span", { class: "trk" }, [el("span", { class: "fill a", style: "width:" + (p.a / mx * 100) + "%" })])]),
+          el("div", { class: "row" }, [el("span", { text: "骑手到手" }), el("span", { class: "trk" }, [el("span", { class: "fill b", style: "width:" + (p.b / mx * 100) + "%" })])])
+        ]));
+      });
+      if (o.note) card.appendChild(el("details", null, [el("summary", { text: "看原话和出处" }), el("p", { text: plain(o.note) })]));
+      if (i >= SHOW) card.hidden = true;
+      box.appendChild(card);
+    });
+    var more = $("more");
+    if (orders.length > SHOW) {
+      more.hidden = false; more.textContent = "看全部 " + orders.length + " 单";
+      more.onclick = function () { each(box.querySelectorAll("[data-extra]"), function (c) { c.hidden = false; }); more.hidden = true; };
+    }
+  }
+
+  /* ===== 首屏案例：取第一对「商家被扣 vs 骑手到手」，只用 orders 里报了的两个数 ===== */
+  function renderCase(d) {
+    var p = d.pairs.filter(function (x) { return x.a_label === "商家被扣"; })[0];
+    if (!p) return;
+    var o = d.orders.filter(function (x) { return x.id === p.id; })[0] || {};
+    var c = $("case"); c.innerHTML = "";
+    c.appendChild(el("span", { class: "tag", text: "案例" }));
+    c.appendChild(document.createTextNode((o.source_type ? o.source_type + "，个人说法：" : "") + "一单里商家被扣 " + p.a + " 元，骑手说到手 " + p.b + " 元。"));
+    var a = el("a", { href: "#order-" + p.id, text: "看这单" });
+    a.addEventListener("click", function () { var card = $("order-" + p.id); if (card) card.hidden = false; $("orders-block").open = true; });
+    c.appendChild(a);
+    c.hidden = false;
+  }
+
+  /* ===== 公开资料 ===== */
+  function renderSources(d) {
+    $("n-sources").textContent = d.sources.length + " 条";
+    var box = $("sources"); box.innerHTML = "";
+    d.sources.forEach(function (s) {
+      var meta = el("div", { class: "meta" }, [
+        el("span", { class: "st" + (s.missing ? " miss" : ""), text: s.status }),
+        el("span", { text: s.missing ? s.status_detail : s.publisher + " · " + s.date }),
+        s.url ? el("a", { href: s.url, target: "_blank", rel: "noopener noreferrer", text: "打开原页" }) : null
+      ]);
+      box.appendChild(el("li", { class: "src" }, [el("div", null, [
+        el("h3", { text: s.claim }),
+        !s.missing && s.quote && s.quote !== "—" ? el("blockquote", { text: "「" + s.quote + "」" }) : null,
+        meta
+      ])]));
+    });
   }
 
   function render(d) {
-    var repo = d.repo_url;
-    document.getElementById("built").textContent = d.built;
-
-    document.getElementById("f-data").href = repo + "/tree/main/data";
-    document.getElementById("f-method").href = repo + "/blob/main/METHOD.md";
-    document.getElementById("f-issues").href = repo + "/issues";
-
-    // ① 矩阵
-    var lg = document.getElementById("vis-legend");
-    [["yes", "是 看得到"], ["part", "部分 / 说法不一"], ["no", "否 看不到"]].forEach(function (x) {
-      lg.appendChild(el("span", { class: "badge b-" + x[0] }, [el("i", { text: SYM[x[0]], "aria-hidden": "true" }), x[1]]));
-    });
-    var rows = d.visibility.map(function (v) {
-      var tr = el("tr");
-      tr.appendChild(el("td", { class: "rowhead", text: v.number }));
-      [["顾客", v.customer], ["商家", v.merchant], ["骑手", v.rider]].forEach(function (p) {
-        var td = badge(p[1]); td.setAttribute("data-l", p[0]); tr.appendChild(td);
-      });
-      if (v.note) tr.firstChild.appendChild(el("span", { class: "detail", text: plain(v.note) }));
-      return tr;
-    });
-    fill(document.getElementById("matrix"),
-      [{ t: "数" }, { t: "顾客看得到" }, { t: "商家看得到" }, { t: "骑手看得到" }], rows);
-
-    // ② 订单表
-    var orows = d.orders.map(function (o) {
-      var tr = el("tr");
-      var who = [o.reporter_role, o.platform !== "不详" ? o.platform : "", o.period].filter(Boolean).join(" · ");
-      var first = el("td", { class: "rowhead" }, [
-        el("span", { class: "tag" + (o.grade_tag === "可核" ? " strong" : ""), text: o.grade_tag === "可核" ? "有凭证" : "本人说的" }), " " + o.id,
-        el("span", { class: "detail", text: who }),
-        o.mode && o.mode !== "不详" ? el("span", { class: "detail", text: o.mode }) : null
-      ]);
-      tr.appendChild(first);
-      [["商品金额", o.order_price], ["顾客付配送费", o.user_paid_delivery], ["商家被扣", o.merchant_charged_total],
-       ["小票标给骑手", o.merchant_shown_rider_fee], ["骑手到手", o.rider_income]].forEach(function (p) {
-        var v = money(p[1]);
-        tr.appendChild(el("td", { class: "num" + (v ? "" : " dash"), "data-l": p[0], text: v || "—" }));
-      });
-      var note = plain(o.note) + (o.tip_in_income ? "（含打赏 " + o.tip_in_income + "）" : "");
-      tr.appendChild(el("td", { "data-l": "备注", class: "quote", text: note }));
-      return tr;
-    });
-    fill(document.getElementById("orders"),
-      [{ t: "来源 / 编号" }, { t: "商品", num: 1 }, { t: "顾客付配送费", num: 1 }, { t: "商家被扣", num: 1 },
-       { t: "小票标给骑手", num: 1 }, { t: "骑手到手", num: 1 }, { t: "备注" }], orows);
-
-    // 成对条形
-    var pairs = d.pairs;
-    document.getElementById("n-pairs").textContent = pairs.length;
-    var max = 0; pairs.forEach(function (p) { max = Math.max(max, p.a, p.b); });
-    var cl = document.getElementById("chart-legend");
-    [["var(--s1)", "商家被扣 / 小票标给骑手"], ["var(--s2)", "骑手实际到手"]].forEach(function (x) {
-      var sw = el("span", { class: "sw" }); sw.style.background = x[0];
-      cl.appendChild(el("span", null, [sw, x[1]]));
-    });
-    var chart = document.getElementById("chart");
-    if (!pairs.length) chart.appendChild(el("p", { class: "small", text: "还没有两个数都有的单子。" }));
-    pairs.forEach(function (p) {
-      var box = el("div", { class: "pair", role: "group", "aria-label": p.id + " " + p.kind });
-      box.appendChild(el("h3", { text: p.id + "：" + p.kind }));
-      [["a", p.a_label, p.a], ["b", "骑手实际到手", p.b]].forEach(function (r) {
-        var w = Math.max(r[2] / max * 78, 0.8);
-        var bar = el("div", { class: "bar " + r[0], style: "width:" + w + "%", title: r[1] + " " + r[2] + " 元" });
-        var val = el("span", { class: "bar-val", text: r[2] + " 元" });
-        val.style.left = "calc(" + w + "% )";
-        var track = el("div", { class: "bar-track" }, [bar, val]);
-        box.appendChild(el("div", { class: "bar-row" }, [el("div", { class: "bar-label", text: r[1] }), track]));
-      });
-      var diff = Math.round((p.a - p.b) * 10) / 10, pct = Math.round(diff / p.a * 100);
-      box.appendChild(el("p", { class: "gap-note", text: "差 " + diff + " 元（" + p.a_label + "的 " + pct + "%）" }));
-      chart.appendChild(box);
-    });
-    var pt = document.getElementById("pair-table");
-    fill(pt, [{ t: "编号" }, { t: "比较" }, { t: "前一个数（元）", num: 1 }, { t: "骑手到手（元）", num: 1 }, { t: "差（元）", num: 1 }],
-      pairs.map(function (p) {
-        var tr = el("tr");
-        tr.appendChild(el("td", { text: p.id })); tr.appendChild(el("td", { text: p.kind }));
-        tr.appendChild(el("td", { class: "num", text: String(p.a) })); tr.appendChild(el("td", { class: "num", text: String(p.b) }));
-        tr.appendChild(el("td", { class: "num", text: String(Math.round((p.a - p.b) * 10) / 10) }));
-        return tr;
-      }));
-    pt.classList.add("stack");
-    var cells = pt.querySelectorAll("tbody tr");
-    ["编号", "比较", "前一个数（元）", "骑手到手（元）", "差（元）"].forEach(function (h, i) {
-      Array.prototype.forEach.call(cells, function (tr) { tr.children[i].setAttribute("data-l", h); });
-    });
-
-    // ③ 资料
-    var srows = d.sources.map(function (s) {
-      var tr = el("tr");
-      tr.appendChild(el("td", { class: "rowhead", "data-l": "说法" }, [s.claim]));
-      var q = el("td", { class: "quote", "data-l": "原文" });
-      q.textContent = s.missing ? "—" : "「" + s.quote + "」";
-      tr.appendChild(q);
-      var pub = el("td", { "data-l": "出处" }, [s.missing ? "—" : s.publisher]);
-      if (!s.missing) pub.appendChild(el("span", { class: "detail", text: s.date + " · " + s.type }));
-      tr.appendChild(pub);
-      var st = el("td", { "data-l": "核对" }, [el("span", { class: "pill " + (s.missing ? "pill-miss" : "pill-ok"), text: s.status })]);
-      if (s.status_detail) st.appendChild(el("span", { class: "detail", text: s.status_detail }));
-      tr.appendChild(st);
-      var ln = el("td", { "data-l": "链接", style: "white-space:nowrap" });
-      if (s.url) ln.appendChild(el("a", { href: s.url, target: "_blank", rel: "noopener noreferrer", text: "打开原页" }));
-      else { ln.textContent = "—"; ln.className = "dash"; }
-      tr.appendChild(ln);
-      return tr;
-    });
-    fill(document.getElementById("sources"),
-      [{ t: "说法" }, { t: "原文摘录" }, { t: "出处" }, { t: "核对" }, { t: "链接" }], srows);
+    var repo = d.repo_url && d.repo_url.indexOf("http") === 0 ? d.repo_url : REPO;
+    each(document.querySelectorAll("[data-built]"), function (n) { n.textContent = d.built; });
+    $("l-method").href = repo + "/blob/main/METHOD.md";
+    $("l-data").href = repo + "/tree/main/data";
+    $("l-log").href = repo + "/blob/main/CHANGELOG.md";
+    $("l-fix").href = repo + "/issues/new?template=correction.yml";
+    $("gh-issue").href = repo + "/issues/new?template=report-order.yml";
+    buildStrip(d.visibility);
+    renderViews();
+    renderCase(d);
+    renderOrders(d);
+    renderSources(d);
+    setRole(null);
   }
 
-
-  /* ===== 报一单（不依赖数据加载，不向任何服务器发数据） ===== */
-  var REPO = "https://github.com/BlueTriangleG/waimai-ledger";
-  var BILI = "https://message.bilibili.com/#/whisper/mid3747570125899919";
-  var $ = function (id) { return document.getElementById(id); };
-  function checked(name) { var r = document.querySelector('input[name="' + name + '"]:checked'); return r ? r.value : ""; }
-  function num(id) { return $(id).value.replace(/[，,]/g, ".").replace(/[^0-9.]/g, "").trim(); }
-  function syncRole() {
-    var role = checked("role");
-    Array.prototype.forEach.call(document.querySelectorAll("#money .field"), function (f) {
-      f.hidden = f.getAttribute("data-for").split(" ").indexOf(role) < 0;
-    });
+  /* ===== 报一单：不依赖数据，不向任何服务器发数据 ===== */
+  var report = $("report");
+  function openReport() {
+    report.hidden = false;
+    report.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   }
-  Array.prototype.forEach.call(document.querySelectorAll('input[name="role"]'), function (r) { r.addEventListener("change", syncRole); });
-  syncRole();
-  $("gh-form").href = REPO + "/issues/new?template=report-order.yml";
+  each(document.querySelectorAll("[data-open-report]"), function (a) {
+    a.addEventListener("click", function (e) { e.preventDefault(); openReport(); });
+  });
+  if (location.hash === "#report") report.hidden = false;
+
+  each(document.querySelectorAll(".chips"), function (g) {
+    g.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      var on = b.getAttribute("aria-pressed") !== "true";
+      each(g.querySelectorAll("button"), function (x) { x.setAttribute("aria-pressed", "false"); });
+      if (on) b.setAttribute("aria-pressed", "true");
+    });
+  });
+  function chip(name) { var b = document.querySelector('.chips[data-name="' + name + '"] [aria-pressed="true"]'); return b ? b.getAttribute("data-v") : ""; }
+  function preselectWho(role) { // 首屏点了哪个身份，表单里先替你选上（还没选过才选）
+    var g = document.querySelector('.chips[data-name="who"]');
+    if (!g || g.querySelector('[aria-pressed="true"]')) return;
+    var b = g.querySelector('[data-v="' + ROLE_NAME[role] + '"]'); if (b) b.setAttribute("aria-pressed", "true");
+  }
+  function money(id) { return $(id).value.replace(/[，,。]/g, ".").replace(/[^0-9.]/g, "").replace(/^\.+|\.+$/g, ""); }
 
   var text = "";
   function build() {
-    var role = checked("role"), parts = ["【报一单】" + role + "·" + checked("plat") + (checked("city") ? "·" + checked("city") : "")];
-    var f = [];
-    if (role === "众包骑手" || role === "专送骑手") { f = [["手机显示", "v-phone"], ["小票印", "v-receipt"]]; }
-    else if (role === "商家") { f = [["被扣配送费", "v-mfee"], ["被扣佣金", "v-comm"]]; }
-    else { f = [["付配送费", "v-cfee"]]; }
-    if (role === "专送骑手") { f = f.concat([["说好单价", "v-promised"], ["实际单价", "v-actual"]]); }
-    f.forEach(function (x) { var v = num(x[1]); if (v) parts.push(x[0] + v); });
-    if (role === "专送骑手") {
-      var subs = Array.prototype.map.call(document.querySelectorAll('input[name="sub"]:checked'), function (c) { return c.value; });
-      if (subs.length) parts.push("补贴：" + subs.join("、"));
-    }
-    var note = $("v-note").value.trim();
-    if (note) parts.push("备注：" + note);
-    return parts.join(" ");
+    var head = [chip("who"), chip("plat"), $("v-city").value.trim()].filter(Boolean);
+    var parts = ["【报一单】" + head.join("·")];
+    [["顾客付配送费", "v-cus"], ["骑手到手", "v-rid"], ["商家被扣", "v-mer"]].forEach(function (x) { var v = money(x[1]); if (v) parts.push(x[0] + " " + v + " 元"); });
+    var note = $("v-note").value.trim(); if (note) parts.push("备注：" + note);
+    return parts.join("\n");
   }
   $("gen").addEventListener("click", function () {
     text = build();
-    $("out").textContent = text;
+    $("out-text").textContent = text;
     $("go-mail").href = "mailto:" + EMAIL + "?subject=" + encodeURIComponent("报一单") + "&body=" + encodeURIComponent(text);
     $("toast").hidden = true;
-    $("result").hidden = false;
-    $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+    $("out").hidden = false;
+    $("out").scrollIntoView({ behavior: "smooth", block: "nearest" });
   });
   function toast(msg) { var t = $("toast"); t.textContent = msg; t.hidden = false; }
   function fallbackCopy() {
@@ -476,20 +710,26 @@ h1 { font-size: 20px; margin: 0 0 4px; }
     var ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
     document.body.removeChild(ta); return ok;
   }
-  $("copy").addEventListener("click", function () {
-    function fail() { toast("没复制成功，请长按上面那段文字，手动复制"); var r = document.createRange(); r.selectNodeContents($("out")); var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r); }
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(text).then(function () { toast("已复制 ✓ 现在去粘贴发给我"); }, function () { fallbackCopy() ? toast("已复制 ✓ 现在去粘贴发给我") : fail(); });
-    } else { fallbackCopy() ? toast("已复制 ✓ 现在去粘贴发给我") : fail(); }
+  $("go-bili").addEventListener("click", function () {
+    var ok = fallbackCopy(); // 同步复制，赶在跳去B站之前
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(function () { toast("已复制，去私信里粘贴发出去"); }, function () {});
+    toast(ok ? "已复制，去私信里粘贴发出去" : "没复制成功，请长按上面那段字手动复制");
   });
 
-  fetch("data.json").then(function (r) {
+  /* 手机底部按钮：报单区在屏幕上时收起 */
+  var dock = $("dock");
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (es) {
+      es.forEach(function (e) { dock.classList.toggle("away", e.isIntersecting && !report.hidden); });
+    }, { threshold: 0.15 }).observe(report);
+  }
+
+  fetch("data.json", { cache: "no-cache" }).then(function (r) {
     if (!r.ok) throw new Error(r.status);
     return r.json();
   }).then(render).catch(function (e) {
-    var b = document.getElementById("err");
-    b.hidden = false;
-    b.textContent = "数据没读出来（" + e.message + "）。可以直接看 data.json，或仓库里的 data/*.csv。";
+    var b = $("err"); b.hidden = false;
+    b.textContent = "数据没读出来（" + e.message + "）。可以直接看 data.json，或仓库里的 data/*.csv。报一单不受影响。";
   });
 })();
 </script>
