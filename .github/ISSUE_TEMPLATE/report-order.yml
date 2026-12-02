@@ -87,6 +87,16 @@ body:
       label: 其中打赏 / 补贴
       description: 上面「到手」里含的顾客打赏、平台补贴，元；不拆就留空
   - type: input
+    id: zhuansong_unit_price
+    attributes:
+      label: 专送骑手：说好的单价 / 实际单价
+      description: 只有专送填。入职时站点说好每单多少、现在实际按多少算，元/单，例如「6 / 5」
+  - type: input
+    id: zhuansong_subsidy
+    attributes:
+      label: 专送骑手：站点给的补贴
+      description: 有哪些就写哪些：距离、重量、全勤、阶梯价……
+  - type: input
     id: distance_km
     attributes:
       label: 距离
