@@ -64,7 +64,7 @@ def main():
         g = r["grade"]
         orders.append({
             **r,
-            "grade_tag": "可核" if g.startswith("可核") else "经历",
+            "grade_tag": "三边对上" if g.startswith(("三边", "可核")) else ("有截图" if "截图" in r["source_type"] else "口述"),
             "n_price": num(r["order_price"]),
             "n_user_delivery": num(r["user_paid_delivery"]),
             "n_merchant_charged": num(r["merchant_charged_total"]),

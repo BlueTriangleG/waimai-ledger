@@ -383,7 +383,7 @@ html.b .vk.part .dot { background: linear-gradient(rgba(255,255,255,.6), rgba(25
     <h2 id="report-h">报一单你看得见的数</h2>
     <div class="privacy">
       <p><b>不存你的信息。</b>这页不往任何地方发数据，字只在你手机上拼好，你自己复制发给我。</p>
-      <p><b>别发截图，别写工号</b>、名字、电话、店名、订单号。只要数字。</p>
+      <p><b>截图可以，先涂掉</b>工号、名字、电话、地址、店名、订单号，私信发我，我只抄数、不公开图。不想截就只填数字。</p>
     </div>
     <form id="f" autocomplete="off" novalidate>
       <div class="fgrid">
@@ -458,7 +458,7 @@ html.b .vk.part .dot { background: linear-gradient(rgba(255,255,255,.6), rgba(25
     <summary><h2>方法和怎么纠错</h2><span class="tog"><span class="o">展开</span><span class="c">收起</span></span></summary>
     <div class="block-body">
       <div class="method">
-        <div><h3>只认数和原文</h3><p>能核的写清出处，某个人的经历就标「经历」，找不到的照实写「没找到」。</p></div>
+        <div><h3>只认数和原文</h3><p>每单标清楚是「口述」「有截图」还是「三边对上」，出处写清，找不到的照实写「没找到」。</p></div>
         <div><h3>一个人说的不算规律</h3><p>两方的数对上了，或者不同城市好几个人报了同一种情况，才往上升一级。</p></div>
         <div><h3>错了就改</h3><p>哪条数不对、哪个出处读错了，B站私信或邮件告诉我。核实后改，改动记在更新记录里。</p></div>
       </div>
@@ -614,10 +614,10 @@ html.b .vk.part .dot { background: linear-gradient(rgba(255,255,255,.6), rgba(25
   function known(v) { return v && v.indexOf("不详") !== 0; }
   function renderOrders(d) {
     var orders = d.orders.slice().reverse(); // 新收到的在前
-    var nOk = d.orders.filter(function (o) { return o.grade_tag === "可核"; }).length;
+    var nOk = d.orders.filter(function (o) { return o.grade_tag === "三边对上"; }).length;
     each(document.querySelectorAll("[data-n-orders]"), function (n) { n.textContent = d.orders.length; });
     var dots = $("tally-dots"); dots.innerHTML = "";
-    d.orders.forEach(function (o) { dots.appendChild(el("i", { class: o.grade_tag === "可核" ? "ok" : null })); });
+    d.orders.forEach(function (o) { dots.appendChild(el("i", { class: o.grade_tag === "三边对上" ? "ok" : null })); });
     $("tally-txt").textContent = nOk
       ? "其中 " + nOk + " 单能核实（绿色），其余是当事人自己说的或媒体转述。"
       : "目前全是当事人自己说的或媒体转述，一单都还没核实过。请当线索看，别当结论。";
