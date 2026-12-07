@@ -1,5 +1,5 @@
 {
- "built": "2026-12-04",
+ "built": "2026-12-08",
  "repo_url": "REPO_URL",
  "visibility": [
   {
@@ -462,6 +462,31 @@
    "n_merchant_charged": null,
    "n_shown_rider": null,
    "n_rider_income": null
+  },
+  {
+   "id": "o014",
+   "reporter_role": "骑手",
+   "platform": "美团",
+   "mode": "不详",
+   "city_tier": "不详",
+   "period": "2026-12",
+   "order_price": "38.7",
+   "user_paid_delivery": "14.9",
+   "merchant_charged_total": "",
+   "merchant_shown_rider_fee": "",
+   "rider_income": "5.3",
+   "tip_in_income": "",
+   "distance_km": "",
+   "time_slot": "不详",
+   "source_type": "私信口述",
+   "grade": "经历",
+   "note": "一件农夫山泉380ml×24瓶；商品29.8、优惠7、包装1、配送费14.9、顾客实付38.7；骑手说到手5.3。B站私信报单",
+   "grade_tag": "口述",
+   "n_price": 38.7,
+   "n_user_delivery": 14.9,
+   "n_merchant_charged": null,
+   "n_shown_rider": null,
+   "n_rider_income": 5.3
   }
  ],
  "pairs": [
