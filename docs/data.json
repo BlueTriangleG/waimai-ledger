@@ -1,5 +1,5 @@
 {
- "built": "2026-12-08",
+ "built": "2026-12-09",
  "repo_url": "REPO_URL",
  "visibility": [
   {
@@ -487,6 +487,31 @@
    "n_merchant_charged": null,
    "n_shown_rider": null,
    "n_rider_income": 5.3
+  },
+  {
+   "id": "o015",
+   "reporter_role": "商家",
+   "platform": "淘宝闪购",
+   "mode": "不详",
+   "city_tier": "不详",
+   "period": "2026-12",
+   "order_price": "27.88",
+   "user_paid_delivery": "",
+   "merchant_charged_total": "3.98",
+   "merchant_shown_rider_fee": "",
+   "rider_income": "",
+   "tip_in_income": "",
+   "distance_km": "",
+   "time_slot": "不详",
+   "source_type": "评论口述",
+   "grade": "经历",
+   "note": "一碗牛肉面堂吃15元；外卖定价27.88，商家出订单补贴9、配送补贴3.3，优惠后15.58；平台扣佣金1.18、配送服务费2.8，商家到手11.6（比堂吃少3.4）；顾客再减平台补贴1元，实付17.88（比堂吃多2.88）。B站评论报单，本人同意匿名记入（面馆已不开）",
+   "grade_tag": "口述",
+   "n_price": 27.88,
+   "n_user_delivery": null,
+   "n_merchant_charged": 3.98,
+   "n_shown_rider": null,
+   "n_rider_income": null
   }
  ],
  "pairs": [
