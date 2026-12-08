@@ -512,6 +512,31 @@
    "n_merchant_charged": 3.98,
    "n_shown_rider": null,
    "n_rider_income": null
+  },
+  {
+   "id": "o016",
+   "reporter_role": "商家",
+   "platform": "淘宝闪购",
+   "mode": "不详",
+   "city_tier": "不详",
+   "period": "2026-12",
+   "order_price": "32.88",
+   "user_paid_delivery": "",
+   "merchant_charged_total": "4.24",
+   "merchant_shown_rider_fee": "",
+   "rider_income": "",
+   "tip_in_income": "",
+   "distance_km": "",
+   "time_slot": "不详",
+   "source_type": "评论口述",
+   "grade": "经历",
+   "note": "同一位面馆老板第二单：牛骨粉堂吃20元；外卖定价32.88，商家出订单补贴10.67、配送补贴3.3，优惠后18.91；平台扣佣金1.44、配送服务费2.8，商家到手14.67（比堂吃少5.33）；顾客实付不知道（没截图）。B站评论报单，同意匿名记入",
+   "grade_tag": "口述",
+   "n_price": 32.88,
+   "n_user_delivery": null,
+   "n_merchant_charged": 4.24,
+   "n_shown_rider": null,
+   "n_rider_income": null
   }
  ],
  "pairs": [
