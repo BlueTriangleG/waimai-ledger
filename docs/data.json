@@ -637,6 +637,31 @@
    "n_merchant_charged": null,
    "n_shown_rider": null,
    "n_rider_income": 3.5
+  },
+  {
+   "id": "o021",
+   "reporter_role": "顾客（自称跑过众包）",
+   "platform": "美团拼好饭",
+   "mode": "到店自取",
+   "city_tier": "不详",
+   "period": "2026",
+   "order_price": "11.9",
+   "user_paid_delivery": "",
+   "merchant_charged_total": "",
+   "merchant_shown_rider_fee": "",
+   "rider_income": "",
+   "tip_in_income": "",
+   "distance_km": "0",
+   "time_slot": "不详",
+   "source_type": "B站评论口述",
+   "grade": "口述（未核）",
+   "note": "肠粉套餐定价11.9，自取减3.9，顾客实付8；顾客问商家到账，商家说「6块多」。按此这单平台约拿1.5到2（实付的约两成）；他另说拼好饭众包配送费一般3.5。商家数是转述。出处：B站外卖续篇评论区 2026-12-10",
+   "grade_tag": "口述",
+   "n_price": 11.9,
+   "n_user_delivery": null,
+   "n_merchant_charged": null,
+   "n_shown_rider": null,
+   "n_rider_income": null
   }
  ],
  "pairs": [
