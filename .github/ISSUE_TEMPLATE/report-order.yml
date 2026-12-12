@@ -86,6 +86,17 @@ body:
     attributes:
       label: 其中打赏 / 补贴
       description: 上面「到手」里含的顾客打赏、平台补贴，元；不拆就留空
+  - type: dropdown
+    id: bonus_context
+    attributes:
+      label: 这一单那天有没有冲单奖励、恶劣天气加价
+      description: 这两样是浮动的，不用填金额，只说当时有没有，好跟别的单比
+      options:
+        - 不记得 / 不详
+        - 都没有
+        - 有冲单奖励
+        - 有恶劣天气加价
+        - 两样都有
   - type: input
     id: zhuansong_unit_price
     attributes:

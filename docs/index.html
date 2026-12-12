@@ -631,6 +631,7 @@ html.b .vk.part .dot { background: linear-gradient(rgba(255,255,255,.6), rgba(25
         var v = o[f[1]]; if (!v) return;
         kv.appendChild(el("dt", { text: f[0] })); kv.appendChild(el("dd", { text: v + " 元" }));
       });
+      if (o.bonus_context) { kv.appendChild(el("dt", { text: "当天冲单 / 天气加价" })); kv.appendChild(el("dd", { text: o.bonus_context })); }
       if (o.tip_in_income) { kv.appendChild(el("dt", { text: "其中顾客打赏" })); kv.appendChild(el("dd", { text: o.tip_in_income + " 元" })); }
       var card = el("article", { class: "order", id: "order-" + o.id, "data-extra": i >= SHOW ? "1" : null }, [
         el("div", { class: "order-h" }, [el("span", { class: "order-who", text: o.reporter_role }), el("span", { class: "order-id", text: o.id + " · " + o.grade_tag })]),
