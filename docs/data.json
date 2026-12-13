@@ -1,5 +1,5 @@
 {
- "built": "2026-12-12",
+ "built": "2026-12-13",
  "repo_url": "REPO_URL",
  "visibility": [
   {
@@ -683,6 +683,32 @@
    "n_merchant_charged": null,
    "n_shown_rider": null,
    "n_rider_income": null
+  },
+  {
+   "id": "o022",
+   "reporter_role": "骑手（暑期两个月）",
+   "platform": "兄弟外卖",
+   "mode": "不详",
+   "city_tier": "不详",
+   "period": "某年暑期",
+   "order_price": "",
+   "user_paid_delivery": "25",
+   "merchant_charged_total": "5",
+   "merchant_shown_rider_fee": "",
+   "rider_income": "14",
+   "tip_in_income": "",
+   "distance_km": "10+",
+   "time_slot": "凌晨",
+   "source_type": "B站评论口述",
+   "grade": "口述（未核）",
+   "note": "凌晨十多公里一单：顾客付20配送费又加5元红包，商家补贴5元，合计约30；首次推单到手10元，推到第三次加到14元。数字是骑手分别问店家和顾客得来的",
+   "bonus_context": "首单推三回才加价",
+   "grade_tag": "口述",
+   "n_price": null,
+   "n_user_delivery": 25.0,
+   "n_merchant_charged": 5.0,
+   "n_shown_rider": null,
+   "n_rider_income": 14.0
   }
  ],
  "pairs": [
@@ -709,6 +735,14 @@
    "a": 36.0,
    "b": 3.0,
    "note": "买家付280，商家后台显示配送费36、实收207，骑手说实收3块。出处：B站「棉花糖向前冲」2026-11-01 BV1b9xx6pEgC 搬运抖音@江西老李 的视频截图，抖音原视频没看到"
+  },
+  {
+   "id": "o022",
+   "kind": "商家被扣 vs 骑手到手",
+   "a_label": "商家被扣",
+   "a": 5.0,
+   "b": 14.0,
+   "note": "凌晨十多公里一单：顾客付20配送费又加5元红包，商家补贴5元，合计约30；首次推单到手10元，推到第三次加到14元。数字是骑手分别问店家和顾客得来的"
   }
  ],
  "sources": [
